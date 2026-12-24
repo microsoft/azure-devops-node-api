@@ -23,6 +23,88 @@ export interface AbortTestRunRequest {
     testRunId?: number;
 }
 
+/**
+ * Actual Test Result Settings for a Test Plan
+ */
+export interface ActualTestResultSettings {
+    /**
+     * Enable actual results field usage for test step result in the test plan during test execution
+     */
+    isActualTestResultEnabled?: boolean;
+    /**
+     * Mandate actual results field usage for test step result in the test plan during test execution
+     */
+    isActualTestResultMandatory?: boolean;
+}
+
+export enum AdvancedFlakyDetectionMode {
+    /**
+     * Advanced Flaky Detection is Disabled Mode
+     */
+    Disabled = 0,
+    /**
+     * Advanced Flaky Detection is Preview Mode
+     */
+    Preview = 1,
+    /**
+     * Advanced Flaky Detection is Enabled Mode
+     */
+    Enabled = 2,
+}
+
+export interface AdvancedFlakyDetectionParameter {
+    /**
+     * Lookback period for the parameter in multiple of 24 hours
+     */
+    lookbackPeriod?: number;
+    /**
+     * Type of the parameter.
+     */
+    parameterType?: AdvancedFlakyDetectionParameterType;
+    /**
+     * Weight for the parameter. Values between 0-100
+     */
+    weight?: number;
+}
+
+export enum AdvancedFlakyDetectionParameterType {
+    /**
+     * Failure rate parameter for flaky detection
+     */
+    FailureRate = 0,
+    /**
+     * Pass rate parameter for flaky detection
+     */
+    PassRate = 1,
+    /**
+     * Timing variability parameter for flaky detection
+     */
+    TimingVariability = 2,
+    /**
+     * Rerun count parameter for flaky detection
+     */
+    RerunCount = 3,
+}
+
+export interface AdvancedFlakyDetectionSettings {
+    /**
+     * Threshold for filing a bug for a flaky test.
+     */
+    filingBugThreshold?: number;
+    /**
+     * Configuration for flaky test bug
+     */
+    flakyTestBugConfig?: FlakyTestBugConfig;
+    /**
+     * Threshold for marking a test as flaky.
+     */
+    markingFlakyThreshold?: number;
+    /**
+     * List of parameters with their weights for advanced flaky detection.
+     */
+    weightedScores?: AdvancedFlakyDetectionParameter[];
+}
+
 export interface AfnStrip {
     /**
      * Auxiliary Url to be consumed by MTM
@@ -152,6 +234,11 @@ export interface AnalysisFailureGroupReturn {
     failureGroupUid: string;
 }
 
+export interface AttachmentReference {
+    fileName?: string;
+    url?: string;
+}
+
 /**
  * The types of test attachments.
  */
@@ -185,6 +272,20 @@ export interface BatchResponse {
     status: string;
 }
 
+/**
+ * A TestAttachment enriched with the dedup storage coordinates needed to download the content directly from BlobStore. Returned only by the internal BlobStore attachment-metadata query; the coordinates live on this derived type so the base TestAttachment contract is unchanged.
+ */
+export interface BlobStoreTestAttachment extends TestAttachment {
+    /**
+     * VsoHash dedup id (BlobIdentifier.ValueString) of the stored content.
+     */
+    dedupId?: string;
+    /**
+     * Dedup domain (ShardSet / ContainerSet) id the content was published to.
+     */
+    domainId?: string;
+}
+
 export interface BranchCoverageStatistics {
     /**
      * number of covered branches
@@ -194,6 +295,42 @@ export interface BranchCoverageStatistics {
      * total number of branches
      */
     totalBranches?: number;
+}
+
+/**
+ * Branch information
+ */
+export interface BranchInfo {
+    /**
+     * Branch name - simple name or full Git reference
+     */
+    branchName: string;
+    /**
+     * Branch reference type. Optional, defaults to 'none' if not specified.
+     */
+    branchType?: BranchType;
+}
+
+/**
+ * Git branch reference type
+ */
+export enum BranchType {
+    /**
+     * Undefined branch type
+     */
+    None = 0,
+    /**
+     * Branch reference
+     */
+    Heads = 1,
+    /**
+     * Tag reference
+     */
+    Tags = 2,
+    /**
+     * Pull request reference
+     */
+    Pull = 3,
 }
 
 /**
@@ -751,6 +888,16 @@ export enum CoverageSummaryStatus {
     UpdateRequestQueued = 5,
 }
 
+/**
+ * Server-resolved settings for run-level LogStore coverage uploads.
+ */
+export interface CoverageUploadSettings {
+    /**
+     * Maximum attachment size in MiB. Attachments exactly at this limit are allowed.
+     */
+    coverageAttachmentSizeLimitInMB?: number;
+}
+
 export interface CreateTestMessageLogEntryRequest {
     projectName?: string;
     testMessageLogEntry?: TestMessageLogEntry[];
@@ -1012,6 +1159,10 @@ export enum FlakyDetectionType {
 
 export interface FlakySettings {
     /**
+     * Advanced flaky detection Mode
+     */
+    advancedSystemDetectionMode?: AdvancedFlakyDetectionMode;
+    /**
      * FlakyDetection defines types of detection.
      */
     flakyDetection?: FlakyDetection;
@@ -1027,6 +1178,44 @@ export interface FlakySettings {
      * ManualMarkUnmarkFlaky defines manual marking unmarking of flaky testcase.
      */
     manualMarkUnmarkFlaky?: boolean;
+}
+
+export interface FlakyTestBugConfig {
+    /**
+     * Metadata properties for flaky test bug.
+     */
+    bugMetadata?: FlakyTestBugMetadata[];
+    /**
+     * Bug Priority for flaky test bug.
+     */
+    bugPriority?: number;
+    /**
+     * Bug Template Id for flaky test bug.
+     */
+    bugTemplateId?: string;
+    /**
+     * Team Id for the bug template
+     */
+    teamId?: string;
+}
+
+export enum FlakyTestBugMetadata {
+    /**
+     * Error Message of the Test Result
+     */
+    ErrorMessage = 1,
+    /**
+     * Stack Trace of the Test Result
+     */
+    StackTrace = 2,
+    /**
+     * Test Name
+     */
+    TestName = 3,
+    /**
+     * Machine Name
+     */
+    Machine = 4,
 }
 
 export interface FolderCoverageData {
@@ -1057,6 +1246,10 @@ export interface FunctionCoverage2 {
     name?: string;
     namespace?: string;
     sourceFile?: string;
+}
+
+export interface GenerateTestPlanFromWorkItemModel {
+    userInstructions?: string;
 }
 
 export interface HttpPostedTcmAttachment {
@@ -1373,6 +1566,11 @@ export interface Machine {
     timeline?: Timeline[];
 }
 
+export interface MetadataFile {
+    metadataId?: string;
+    suites?: SuiteMetadata[];
+}
+
 /**
  * Test summary metrics.
  */
@@ -1522,6 +1720,10 @@ export interface PipelineTestMetrics {
  * A model class used for creating and updating test plans.
  */
 export interface PlanUpdateModel {
+    /**
+     * Actual Test Result Settings for the test plan.
+     */
+    actualTestResultSettings?: ActualTestResultSettings;
     /**
      * Area path to which the test plan belongs. This should be set to area path of the team that works on this test plan.
      */
@@ -2572,6 +2774,33 @@ export interface SourceViewBuildCoverage {
     folderCoverageData?: FolderCoverageData;
 }
 
+export interface StagedSuiteResponse {
+    suiteId?: number;
+    suiteName?: string;
+    testCaseMetadata?: StagedTestCaseMetadataResponse[];
+}
+
+export interface StagedSuitesRequestModel {
+    suites?: StagingSuiteRequest[];
+}
+
+export interface StagedSuitesResponseModel {
+    metadataId?: string;
+    success?: boolean;
+}
+
+export interface StagedTestCaseMetadataResponse {
+    name?: string;
+    testCaseId?: number;
+}
+
+export interface StagedTestCaseResponse {
+    name?: string;
+    steps?: string;
+    suiteId?: number;
+    testCaseId?: number;
+}
+
 /**
  * Stage in pipeline
  */
@@ -2584,6 +2813,12 @@ export interface StageReference {
      * Name of the stage. Maximum supported length for name is 256 character.
      */
     stageName?: string;
+}
+
+export interface StagingSuiteRequest {
+    suiteId?: number;
+    suiteName?: string;
+    testCaseMetadata?: TestCaseStagingMetadataRequest[];
 }
 
 /**
@@ -2660,6 +2895,12 @@ export enum SuiteExpand {
      * Include default testers in response.
      */
     DefaultTesters = 2,
+}
+
+export interface SuiteMetadata {
+    suiteId?: number;
+    suiteName?: string;
+    testCases?: TestCaseFileInfo[];
 }
 
 /**
@@ -2785,6 +3026,10 @@ export interface TestActionResultModel extends TestResultModelBase {
      */
     actionPath?: string;
     /**
+     * Actual result message of test action result.
+     */
+    actualResultMessage?: string;
+    /**
      * Iteration ID of test action result.
      */
     iterationId?: number;
@@ -2800,6 +3045,36 @@ export interface TestActionResultModel extends TestResultModelBase {
      * Url of test action result. Deprecated in hosted environment.
      */
     url?: string;
+}
+
+export interface TestAgentCallbackRequest {
+    /**
+     * Identifies an activity. Usage contributions for the same activity reuse this identifier.
+     */
+    activityId?: string;
+    buildId?: number;
+    resultPayload?: string;
+    success?: boolean;
+    task?: string;
+    /**
+     * Total nanoAIU consumed across all CAPI calls for this execution.
+     */
+    totalNanoAiu?: number;
+    /**
+     * Identifies the user whose activity consumed the reported usage.
+     */
+    vsid?: string;
+    workItemId?: number;
+}
+
+export interface TestAgentTriggerRequest {
+    branchName?: string;
+    configJsonPath?: string;
+    pullRequestId?: number;
+    repoName?: string;
+    scriptFolderName?: string;
+    task?: string;
+    workItemId?: number;
 }
 
 /**
@@ -2864,6 +3139,36 @@ export interface TestAttachment {
 }
 
 /**
+ * Request model used by the pipeline agent to register a test attachment whose content has already been uploaded by the caller. Unlike TestAttachmentRequestModel this model carries no file bytes -- only the metadata required to persist a <c>tbl_LogStoreAttachmentMapper</c> row.
+ */
+export interface TestAttachmentMetadataRequestModel {
+    /**
+     * Attachment type. Defaults to GeneralAttachment.
+     */
+    attachmentType?: string;
+    /**
+     * Comment associated with the attachment.
+     */
+    comment?: string;
+    /**
+     * VsoHash BlobIdentifier value (<c>BlobIdentifier.ValueString</c>) of the content already published to BlobStore dedup storage by the agent. Required -- the server rejects the request when it is null or empty.
+     */
+    dedupId: string;
+    /**
+     * Optional id of the BlobStore dedup domain (ShardSet / ContainerSet) the content was published to. Reserved for the read path to resolve the correct dedup domain; not persisted yet, so it may be omitted.
+     */
+    domainId?: string;
+    /**
+     * Attachment filename.
+     */
+    fileName: string;
+    /**
+     * Size in bytes of the stored content, as reported by the BlobStore publish result.
+     */
+    length?: number;
+}
+
+/**
  * Reference to test attachment.
  */
 export interface TestAttachmentReference {
@@ -2899,6 +3204,24 @@ export interface TestAttachmentRequestModel {
     stream: string;
 }
 
+/**
+ * Response of the pre-flight endpoint the agent calls before publishing an attachment directly to BlobStore dedup storage: it confirms the caller is authorized and returns where to publish.
+ */
+export interface TestAttachmentUploadDetails {
+    /**
+     * Dedup domain (ShardSet) id to publish the content to. Populated only when enabled.
+     */
+    domainId?: string;
+    /**
+     * Whether direct-to-BlobStore upload is enabled for this run; if false, use the classic (SAS) path.
+     */
+    isBlobStoreUploadEnabled?: boolean;
+    /**
+     * The test run these details apply to.
+     */
+    testRunId?: number;
+}
+
 export interface TestAuthoringDetails {
     configurationId?: number;
     isAutomated?: boolean;
@@ -2909,6 +3232,90 @@ export interface TestAuthoringDetails {
     state?: TestPointState;
     suiteId?: number;
     testerId?: string;
+}
+
+export interface TestCaseFileInfo {
+    fileName?: string;
+    name?: string;
+    testCaseId?: number;
+}
+
+/**
+ * Represents a Test Case Flakiness Branch Information.
+ */
+export interface TestCaseFlakinessBranchInfo {
+    /**
+     * AutomatedTestName of test result.
+     */
+    automatedTestName?: string;
+    /**
+     * AutomatedTestStorage of test result.
+     */
+    automatedTestStorage?: string;
+    /**
+     * List of Branches where Test Case Reference Id has flaked.
+     */
+    flakyBranches?: string[];
+    /**
+     * Time when the test was last run.
+     */
+    lastRefTestRunDate?: Date;
+    /**
+     * ID of TestCaseReference.
+     */
+    testCaseReferenceId?: number;
+    /**
+     * TestCaseTitle of test result.
+     */
+    testCaseTitle?: string;
+}
+
+/**
+ * The latest execution result for a single TestCaseId, returned by the batch "latest result per test case" API (POST testresults/results/latestresults). One instance is returned per requested TestCaseId that has at least one result in a non-deleted run; test cases that were never executed are omitted from the response.
+ */
+export interface TestCaseLatestResult {
+    /**
+     * Configuration that ran most recently for this test case.
+     */
+    configurationId?: number;
+    /**
+     * When the result completed. Null for in-progress results.
+     */
+    dateCompleted?: Date;
+    /**
+     * When the result started. May be null.
+     */
+    dateStarted?: Date;
+    /**
+     * The factual last execution outcome (e.g. "Passed", "Failed", "NotExecuted", "Blocked"). This is the stored result outcome and is not subject to ResetToActive suppression.
+     */
+    outcome?: string;
+    /**
+     * Id of the latest result within the run.
+     */
+    resultId?: number;
+    /**
+     * Id of the run that contains the latest result.
+     */
+    runId?: number;
+    /**
+     * The requested TestCaseId (work item id) this result belongs to.
+     */
+    testCaseId?: number;
+    /**
+     * Test point via which the latest result ran.
+     */
+    testPointId?: number;
+}
+
+/**
+ * Request body for the batch "latest result per test case" API (POST testresults/results/latestresults). Carries the set of TestCaseIds (work item ids) for which the most recent execution outcome is required.
+ */
+export interface TestCaseLatestResultsQuery {
+    /**
+     * The TestCaseIds (work item ids) to fetch the latest result for. Must contain at least one id and at most the server-configured batch ceiling; requests outside this range are rejected with HTTP 400.
+     */
+    testCaseIds: number[];
 }
 
 export interface TestCaseMetadata2 {
@@ -3270,6 +3677,12 @@ export interface TestCaseResultUpdateModel {
     state?: string;
     testCasePriority?: string;
     testResult?: ShallowReference;
+}
+
+export interface TestCaseStagingMetadataRequest {
+    name?: string;
+    steps?: string[];
+    testCaseId?: number;
 }
 
 /**
@@ -3960,6 +4373,10 @@ export interface TestParameter2 {
  */
 export interface TestPlan {
     /**
+     * Actual Test Result Settings for the test plan.
+     */
+    actualTestResultSettings?: ActualTestResultSettings;
+    /**
      * Area of the test plan.
      */
     area?: ShallowReference;
@@ -4647,7 +5064,7 @@ export interface TestResultsSession {
     /**
      * TestResultsSession end time
      */
-    endTimeUTC: Date;
+    endTimeUTC?: Date;
     /**
      * Id of TestResultsSession
      */
@@ -4723,6 +5140,14 @@ export enum TestResultsSessionState {
 
 export interface TestResultsSettings {
     /**
+     * Advanced system flaky detection settings Contains parameter configurations for failure rate, pass rate, timing variability, and rerun count
+     */
+    advancedFlakyDetectionSettings?: AdvancedFlakyDetectionSettings;
+    /**
+     * Server-owned upload settings, returned for Coverage and All when enabled.
+     */
+    coverageUploadSettings?: CoverageUploadSettings;
+    /**
      * IsRequired and EmitDefaultValue are passed as false as if users doesn't pass anything, should not come for serialisation and deserialisation.
      */
     flakySettings?: FlakySettings;
@@ -4742,6 +5167,14 @@ export enum TestResultsSettingsType {
      * Returns whether to log new tests or not
      */
     NewTestLogging = 3,
+    /**
+     * Returns Advanced Flaky Test Detection Settings.
+     */
+    AdvancedFlakyDetection = 4,
+    /**
+     * Returns server-owned coverage upload settings.
+     */
+    Coverage = 5,
 }
 
 export interface TestResultSummary {
@@ -4754,6 +5187,10 @@ export interface TestResultSummary {
 }
 
 export interface TestResultsUpdateSettings {
+    /**
+     * Advanced system flaky detection settings Contains parameter configurations for failure rate, pass rate, timing variability, and rerun count
+     */
+    advancedFlakyDetectionSettings?: AdvancedFlakyDetectionSettings;
     /**
      * FlakySettings defines Flaky Settings Data.
      */
@@ -5097,6 +5534,17 @@ export enum TestRunPublishContext {
      * Run is published for any Context.
      */
     All = 3,
+}
+
+export enum TestRunSortOrderType {
+    /**
+     * Sort in ascending order.
+     */
+    Asc = 0,
+    /**
+     * Sort in descending order.
+     */
+    Desc = 1,
 }
 
 export interface TestRunStartedEvent extends TestRunEvent {
@@ -5864,6 +6312,25 @@ export interface YamlReleaseReference {
 }
 
 export var TypeInfo = {
+    AdvancedFlakyDetectionMode: {
+        enumValues: {
+            "disabled": 0,
+            "preview": 1,
+            "enabled": 2
+        }
+    },
+    AdvancedFlakyDetectionParameter: <any>{
+    },
+    AdvancedFlakyDetectionParameterType: {
+        enumValues: {
+            "failureRate": 0,
+            "passRate": 1,
+            "timingVariability": 2,
+            "rerunCount": 3
+        }
+    },
+    AdvancedFlakyDetectionSettings: <any>{
+    },
     AfnStrip: <any>{
     },
     AggregatedDataForResultTrend: <any>{
@@ -5895,6 +6362,18 @@ export var TypeInfo = {
         }
     },
     BatchResponse: <any>{
+    },
+    BlobStoreTestAttachment: <any>{
+    },
+    BranchInfo: <any>{
+    },
+    BranchType: {
+        enumValues: {
+            "none": 0,
+            "heads": 1,
+            "tags": 2,
+            "pull": 3
+        }
     },
     BuildConfiguration: <any>{
     },
@@ -6012,6 +6491,16 @@ export var TypeInfo = {
         }
     },
     FlakySettings: <any>{
+    },
+    FlakyTestBugConfig: <any>{
+    },
+    FlakyTestBugMetadata: {
+        enumValues: {
+            "errorMessage": 1,
+            "stackTrace": 2,
+            "testName": 3,
+            "machine": 4
+        }
     },
     LastResultDetails: <any>{
     },
@@ -6172,6 +6661,10 @@ export var TypeInfo = {
     TestAttachment: <any>{
     },
     TestAuthoringDetails: <any>{
+    },
+    TestCaseFlakinessBranchInfo: <any>{
+    },
+    TestCaseLatestResult: <any>{
     },
     TestCaseReference2: <any>{
     },
@@ -6372,7 +6865,9 @@ export var TypeInfo = {
         enumValues: {
             "all": 1,
             "flaky": 2,
-            "newTestLogging": 3
+            "newTestLogging": 3,
+            "advancedFlakyDetection": 4,
+            "coverage": 5
         }
     },
     TestResultSummary: <any>{
@@ -6408,6 +6903,12 @@ export var TypeInfo = {
             "build": 1,
             "release": 2,
             "all": 3
+        }
+    },
+    TestRunSortOrderType: {
+        enumValues: {
+            "asc": 0,
+            "desc": 1
         }
     },
     TestRunStartedEvent: <any>{
@@ -6487,6 +6988,22 @@ export var TypeInfo = {
     },
     WorkItemToTestLinks: <any>{
     },
+};
+
+TypeInfo.AdvancedFlakyDetectionParameter.fields = {
+    parameterType: {
+        enumType: TypeInfo.AdvancedFlakyDetectionParameterType
+    }
+};
+
+TypeInfo.AdvancedFlakyDetectionSettings.fields = {
+    flakyTestBugConfig: {
+        typeInfo: TypeInfo.FlakyTestBugConfig
+    },
+    weightedScores: {
+        isArray: true,
+        typeInfo: TypeInfo.AdvancedFlakyDetectionParameter
+    }
 };
 
 TypeInfo.AfnStrip.fields = {
@@ -6571,6 +7088,21 @@ TypeInfo.BatchResponse.fields = {
         isArray: true,
         typeInfo: TypeInfo.Response
     },
+};
+
+TypeInfo.BlobStoreTestAttachment.fields = {
+    attachmentType: {
+        enumType: TypeInfo.AttachmentType
+    },
+    createdDate: {
+        isDate: true,
+    }
+};
+
+TypeInfo.BranchInfo.fields = {
+    branchType: {
+        enumType: TypeInfo.BranchType
+    }
 };
 
 TypeInfo.BuildConfiguration.fields = {
@@ -6704,8 +7236,18 @@ TypeInfo.FlakyDetection.fields = {
 };
 
 TypeInfo.FlakySettings.fields = {
+    advancedSystemDetectionMode: {
+        enumType: TypeInfo.AdvancedFlakyDetectionMode
+    },
     flakyDetection: {
         typeInfo: TypeInfo.FlakyDetection
+    }
+};
+
+TypeInfo.FlakyTestBugConfig.fields = {
+    bugMetadata: {
+        isArray: true,
+        enumType: TypeInfo.FlakyTestBugMetadata
     }
 };
 
@@ -7074,6 +7616,21 @@ TypeInfo.TestAuthoringDetails.fields = {
     },
     state: {
         enumType: TypeInfo.TestPointState
+    }
+};
+
+TypeInfo.TestCaseFlakinessBranchInfo.fields = {
+    lastRefTestRunDate: {
+        isDate: true,
+    }
+};
+
+TypeInfo.TestCaseLatestResult.fields = {
+    dateCompleted: {
+        isDate: true,
+    },
+    dateStarted: {
+        isDate: true,
     }
 };
 
@@ -7463,6 +8020,9 @@ TypeInfo.TestResultsSession.fields = {
 };
 
 TypeInfo.TestResultsSettings.fields = {
+    advancedFlakyDetectionSettings: {
+        typeInfo: TypeInfo.AdvancedFlakyDetectionSettings
+    },
     flakySettings: {
         typeInfo: TypeInfo.FlakySettings
     }
@@ -7484,6 +8044,9 @@ TypeInfo.TestResultSummary.fields = {
 };
 
 TypeInfo.TestResultsUpdateSettings.fields = {
+    advancedFlakyDetectionSettings: {
+        typeInfo: TypeInfo.AdvancedFlakyDetectionSettings
+    },
     flakySettings: {
         typeInfo: TypeInfo.FlakySettings
     }

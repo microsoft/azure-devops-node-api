@@ -128,10 +128,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -177,10 +179,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.BacklogConfiguration,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -229,10 +233,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -281,10 +287,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.BacklogLevelConfiguration,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -330,10 +338,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.BacklogLevelConfiguration,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -392,10 +402,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -454,10 +466,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -495,10 +509,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -560,10 +576,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -601,10 +619,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -653,10 +673,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.Board,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -702,10 +724,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -756,10 +780,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -808,10 +834,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -862,10 +890,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -914,10 +944,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.TeamCapacity,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -969,10 +1001,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.TeamMemberCapacityIdentityRef,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1023,10 +1057,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.TeamMemberCapacityIdentityRef,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1080,10 +1116,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.TeamMemberCapacityIdentityRef,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1132,10 +1170,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1186,10 +1226,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1237,10 +1279,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1289,10 +1333,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1343,10 +1389,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1394,10 +1442,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1449,10 +1499,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1501,10 +1553,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1558,10 +1612,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1610,10 +1666,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.BoardColumn,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1664,10 +1722,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.BoardColumn,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1721,10 +1781,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.DeliveryViewData,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1765,10 +1827,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1817,10 +1881,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1869,10 +1935,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.TeamSettingsIteration,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1925,10 +1993,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.TeamSettingsIteration,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1976,10 +2046,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.TeamSettingsIteration,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2019,10 +2091,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.Plan,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2063,10 +2137,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2107,10 +2183,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.Plan,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2148,10 +2226,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.Plan,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2194,10 +2274,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.Plan,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2232,13 +2314,15 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                 res = await this.rest.get<WorkInterfaces.PredefinedQuery[]>(url, options);
 
                 let ret = this.formatResponse(res.result,
-                                              null,
+                                              WorkInterfaces.TypeInfo.PredefinedQuery,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2286,13 +2370,15 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                 res = await this.rest.get<WorkInterfaces.PredefinedQuery>(url, options);
 
                 let ret = this.formatResponse(res.result,
-                                              null,
+                                              WorkInterfaces.TypeInfo.PredefinedQuery,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2330,10 +2416,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2382,10 +2470,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2436,10 +2526,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2483,10 +2575,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2532,10 +2626,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2582,10 +2678,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2637,10 +2735,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2689,10 +2789,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.TeamSettingsDaysOff,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2743,10 +2845,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.TeamSettingsDaysOff,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2792,10 +2896,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2843,10 +2949,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2892,10 +3000,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.TeamSetting,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2943,10 +3053,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               WorkInterfaces.TypeInfo.TeamSetting,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2995,10 +3107,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3046,10 +3160,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3100,10 +3216,12 @@ export class WorkApi extends basem.ClientApiBase implements IWorkApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

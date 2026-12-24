@@ -73,10 +73,12 @@ export class PolicyApi extends basem.ClientApiBase implements IPolicyApi {
                                               PolicyInterfaces.TypeInfo.PolicyConfiguration,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -117,10 +119,12 @@ export class PolicyApi extends basem.ClientApiBase implements IPolicyApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -161,10 +165,12 @@ export class PolicyApi extends basem.ClientApiBase implements IPolicyApi {
                                               PolicyInterfaces.TypeInfo.PolicyConfiguration,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -211,11 +217,16 @@ export class PolicyApi extends basem.ClientApiBase implements IPolicyApi {
                 let ret = this.formatResponse(res.result,
                                               PolicyInterfaces.TypeInfo.PolicyConfiguration,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -258,10 +269,12 @@ export class PolicyApi extends basem.ClientApiBase implements IPolicyApi {
                                               PolicyInterfaces.TypeInfo.PolicyConfiguration,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -302,10 +315,12 @@ export class PolicyApi extends basem.ClientApiBase implements IPolicyApi {
                                               PolicyInterfaces.TypeInfo.PolicyEvaluationRecord,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -346,10 +361,12 @@ export class PolicyApi extends basem.ClientApiBase implements IPolicyApi {
                                               PolicyInterfaces.TypeInfo.PolicyEvaluationRecord,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -406,10 +423,12 @@ export class PolicyApi extends basem.ClientApiBase implements IPolicyApi {
                                               PolicyInterfaces.TypeInfo.PolicyEvaluationRecord,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -453,10 +472,12 @@ export class PolicyApi extends basem.ClientApiBase implements IPolicyApi {
                                               PolicyInterfaces.TypeInfo.PolicyConfiguration,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -507,10 +528,12 @@ export class PolicyApi extends basem.ClientApiBase implements IPolicyApi {
                                               PolicyInterfaces.TypeInfo.PolicyConfiguration,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -551,10 +574,12 @@ export class PolicyApi extends basem.ClientApiBase implements IPolicyApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -592,10 +617,12 @@ export class PolicyApi extends basem.ClientApiBase implements IPolicyApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

@@ -512,6 +512,10 @@ export interface BuildDefinition extends BuildDefinitionReference {
     jobTimeoutInMinutes?: number;
     options?: BuildOption[];
     /**
+     * Scheduling priority for this definition's runs. Null on update keeps the stored value.
+     */
+    priority?: number;
+    /**
      * The build process.
      */
     process?: BuildProcess;
@@ -585,6 +589,24 @@ export interface BuildDefinition3_2 extends BuildDefinitionReference3_2 {
     tags?: string[];
     triggers?: BuildTrigger[];
     variables?: { [key: string] : BuildDefinitionVariable; };
+}
+
+/**
+ * Priority tiers for a build definition. Sent as a raw Int16 so unknown tiers stay readable.
+ */
+export enum BuildDefinitionPriority {
+    /**
+     * Low priority. The runs of this pipeline provide no performance guarantees.
+     */
+    Low = -64,
+    /**
+     * Normal (default) priority.
+     */
+    Normal = 0,
+    /**
+     * High priority. The runs of this pipeline will be favored for running.
+     */
+    High = 64,
 }
 
 /**
@@ -1413,13 +1435,17 @@ export enum BuildStatus {
      */
     Postponed = 8,
     /**
+     * The build has been abandoned.
+     */
+    Abandoned = 16,
+    /**
      * The build has not yet started.
      */
     NotStarted = 32,
     /**
      * All status.
      */
-    All = 47,
+    All = 63,
 }
 
 export interface BuildSummary {
@@ -1499,6 +1525,13 @@ export interface Change {
      * The type of change. "commit", "changeset", etc.
      */
     type?: string;
+}
+
+export enum CommentTriggerOption {
+    None = 0,
+    NonTeamMembersNonContributor = 1,
+    NonTeamMembers = 2,
+    All = 3,
 }
 
 export interface ConsoleLogEvent extends RealtimeBuildEvent {
@@ -2118,9 +2151,23 @@ export interface PhaseTarget {
 }
 
 /**
+ * Specifies an organization-wide Pipeline Failure Analysis update.
+ */
+export interface PipelineFailureAnalysisBulkUpdateRequest {
+    /**
+     * Gets or sets whether Pipeline Failure Analysis should be enabled for all projects.
+     */
+    enabled: boolean;
+}
+
+/**
  * Contains pipeline general settings.
  */
 export interface PipelineGeneralSettings {
+    /**
+     * Indicates whether the organization allows projects to enable Pipeline Failure Analysis.
+     */
+    allowProjectsToEnablePipelineFailureAnalysis?: boolean;
     /**
      * If enabled, audit logs will be generated whenever someone queues a pipeline run and defines variables that are not marked as "Settable at queue time".
      */
@@ -2154,6 +2201,10 @@ export interface PipelineGeneralSettings {
      */
     enableShellTasksArgsSanitizingAudit?: boolean;
     /**
+     * When enabled, the System.AccessToken will not be allowed to execute various cross-run operations.
+     */
+    enforceEvenStricterJobAuthScopeInRunRelatedApis?: boolean;
+    /**
      * If enabled, scope of access for all non-release pipelines reduces to the current project.
      */
     enforceJobAuthScope?: boolean;
@@ -2169,6 +2220,10 @@ export interface PipelineGeneralSettings {
      * Enforce no access to secrets for builds of forked repositories.
      */
     enforceNoAccessToSecretsFromForks?: boolean;
+    /**
+     * Restricts the scope of GitHub access for all pipelines to only GitHub repositories explicitly referenced by the pipeline.
+     */
+    enforceReferencedGitHubRepoScopedToken?: boolean;
     /**
      * Restricts the scope of access for all pipelines to only repositories explicitly referenced by the pipeline.
      */
@@ -2186,6 +2241,10 @@ export interface PipelineGeneralSettings {
      */
     isCommentRequiredForPullRequest?: boolean;
     /**
+     * Indicates whether Pipeline Failure Analysis is enabled in the project settings.
+     */
+    projectPipelineFailureAnalysisEnabled?: boolean;
+    /**
      * Allows pipelines to record metadata.
      */
     publishPipelineMetadata?: boolean;
@@ -2197,6 +2256,10 @@ export interface PipelineGeneralSettings {
      * Make comments required to have builds in pull requests from non-team members.
      */
     requireCommentsForNonTeamMembersOnly?: boolean;
+    /**
+     * Restrict out of support (end of life) Node.js versions in pipeline tasks.
+     */
+    restrictEolNodeVersions?: boolean;
     /**
      * Anonymous users can access the status badge API for all pipelines unless this option is enabled.
      */
@@ -2212,6 +2275,14 @@ export interface PipelineTriggerSettings {
      */
     buildsEnabledForForks?: boolean;
     /**
+     * The comment trigger option for pull requests from forks.
+     */
+    commentOptionForks?: CommentTriggerOption;
+    /**
+     * The comment trigger option for repository-internal pull requests.
+     */
+    commentOptionInternalRepos?: CommentTriggerOption;
+    /**
      * Enforce job auth scope for builds of forked repositories.
      */
     enforceJobAuthScopeForForks?: boolean;
@@ -2224,15 +2295,23 @@ export interface PipelineTriggerSettings {
      */
     forkProtectionEnabled?: boolean;
     /**
-     * Make comments required to have builds in all pull requests.
+     * Make comments required to have builds in pull requests from forks.
+     */
+    isCommentRequiredForForkedPullRequests?: boolean;
+    /**
+     * Make comments required to have builds in repository-internal pull requests.
+     */
+    isCommentRequiredForInternalRepoPRs?: boolean;
+    /**
+     * [Deprecated] Make comments required to have builds in all pull requests.
      */
     isCommentRequiredForPullRequest?: boolean;
     /**
-     * Make comments required to have builds in pull requests from non-team members and non-contributors.
+     * [Deprecated] Make comments required to have builds in pull requests from non-team members and non-contributors.
      */
     requireCommentsForNonTeamMemberAndNonContributors?: boolean;
     /**
-     * Make comments required to have builds in pull requests from non-team members.
+     * [Deprecated] Make comments required to have builds in pull requests from non-team members.
      */
     requireCommentsForNonTeamMembersOnly?: boolean;
 }
@@ -2337,13 +2416,21 @@ export interface PullRequestTrigger extends BuildTrigger {
      */
     autoCancel?: boolean;
     branchFilters?: string[];
+    commentOptionForks?: CommentTriggerOption;
+    commentOptionInternalRepos?: CommentTriggerOption;
     forks?: Forks;
+    isCommentRequiredForForkedPullRequests?: boolean;
+    isCommentRequiredForInternalRepoPRs?: boolean;
     isCommentRequiredForPullRequest?: boolean;
     pathFilters?: string[];
     pipelineTriggerSettings?: PipelineTriggerSettings;
     requireCommentsForNonTeamMemberAndNonContributors?: boolean;
     requireCommentsForNonTeamMembersOnly?: boolean;
     settingsSourceType?: number;
+    /**
+     * When set to true, suppresses automatic pipeline status comments on pull requests for this definition.
+     */
+    suppressPipelineStatusComments?: boolean;
 }
 
 export enum QueryDeletedOption {
@@ -2422,6 +2509,10 @@ export enum RepositoryCleanOptions {
  * Represents a repository's webhook returned from a source provider.
  */
 export interface RepositoryWebhook {
+    /**
+     * The status of last delivery attempt for the webhook.
+     */
+    lastDeliveryStatus?: number;
     /**
      * The friendly name of the repository.
      */
@@ -2996,6 +3087,10 @@ export interface TimelineAttempt {
      */
     recordId?: string;
     /**
+     * Gets or sets the identity that requested this attempt. For the initial attempt this is typically the build orchestration service identity; for re-run attempts this is the user that initiated the retry.
+     */
+    requestedBy?: VSSInterfaces.IdentityRef;
+    /**
      * Gets or sets the timeline identifier which owns the record representing this attempt.
      */
     timelineId?: string;
@@ -3461,6 +3556,13 @@ export var TypeInfo = {
     },
     BuildDefinition3_2: <any>{
     },
+    BuildDefinitionPriority: {
+        enumValues: {
+            "low": -64,
+            "normal": 0,
+            "high": 64
+        }
+    },
     BuildDefinitionReference: <any>{
     },
     BuildDefinitionReference3_2: <any>{
@@ -3561,8 +3663,9 @@ export var TypeInfo = {
             "completed": 2,
             "cancelling": 4,
             "postponed": 8,
+            "abandoned": 16,
             "notStarted": 32,
-            "all": 47
+            "all": 63
         }
     },
     BuildSummary: <any>{
@@ -3574,6 +3677,14 @@ export var TypeInfo = {
     BuildUpdatedEvent: <any>{
     },
     Change: <any>{
+    },
+    CommentTriggerOption: {
+        enumValues: {
+            "none": 0,
+            "nonTeamMembersNonContributor": 1,
+            "nonTeamMembers": 2,
+            "all": 3
+        }
     },
     ContinuousDeploymentDefinition: <any>{
     },
@@ -3671,6 +3782,8 @@ export var TypeInfo = {
         }
     },
     Phase: <any>{
+    },
+    PipelineTriggerSettings: <any>{
     },
     ProcessTemplateType: {
         enumValues: {
@@ -4304,7 +4417,25 @@ TypeInfo.Phase.fields = {
     }
 };
 
+TypeInfo.PipelineTriggerSettings.fields = {
+    commentOptionForks: {
+        enumType: TypeInfo.CommentTriggerOption
+    },
+    commentOptionInternalRepos: {
+        enumType: TypeInfo.CommentTriggerOption
+    }
+};
+
 TypeInfo.PullRequestTrigger.fields = {
+    commentOptionForks: {
+        enumType: TypeInfo.CommentTriggerOption
+    },
+    commentOptionInternalRepos: {
+        enumType: TypeInfo.CommentTriggerOption
+    },
+    pipelineTriggerSettings: {
+        typeInfo: TypeInfo.PipelineTriggerSettings
+    },
     triggerType: {
         enumType: TypeInfo.DefinitionTriggerType
     }

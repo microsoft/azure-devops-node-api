@@ -15,6 +15,10 @@ import VSSInterfaces = require("../interfaces/common/VSSInterfaces");
 
 export interface Alert {
     /**
+     * Additional information message to display for this alert. For ASAN tools, contains crash details formatted in code blocks. For AI code scanning tools, contains markdown content from result.message.markdown.
+     */
+    additionalInformationMessage?: string;
+    /**
      * Additional properties of this alert.
      */
     additionalProperties?: { [key: string] : any; };
@@ -35,6 +39,14 @@ export interface Alert {
      */
     dismissal?: Dismissal;
     /**
+     * Rank (0-1) of EpssScore relative to all scored advisories. Null when no EPSS metadata is available for the advisory.
+     */
+    epssPercentile?: number;
+    /**
+     * EPSS probability (0-1) that the advisory behind this dependency alert will be exploited in the next 30 days. Null when no EPSS metadata is available for the advisory.
+     */
+    epssScore?: number;
+    /**
      * This value is computed and returned by the service. This value represents the first time the service has seen this issue reported in an analysis instance.
      */
     firstSeenDate?: Date;
@@ -47,9 +59,21 @@ export interface Alert {
      */
     gitRef?: string;
     /**
+     * Value indicates whether the alert comes from a SARIF uploaded by a trusted source.
+     */
+    hasTrustedSourceOrigin?: boolean;
+    /**
      * This value is computed and returned by the service. This value represents the first time the vulnerability was introduced.
      */
     introducedDate?: Date;
+    /**
+     * Value indicates whether Copilot Autofix can currently be run on the alert. True when Copilot Autofix is available for the organization and enabled on the repository, the alert is of an eligible type. Null when the value has not been computed for this code path.
+     */
+    isAutoFixable?: boolean;
+    /**
+     * Value indicates whether the alert was generated for a development dependency. True indicates development dependency, false indicates runtime dependency, and null indicates unknown or not applicable.
+     */
+    isDevDependency?: boolean;
     /**
      * This value is computed and returned by the service. This value represents the last time the service has seen this issue reported in an analysis instance.
      */
@@ -63,9 +87,17 @@ export interface Alert {
      */
     physicalLocations?: PhysicalLocation[];
     /**
+     * Identifier of the project where the alert was detected.
+     */
+    projectId?: string;
+    /**
      * Relations between alerts and other artifacts.
      */
     relations?: RelationMetadata[];
+    /**
+     * Identifier of the repository where the alert was detected.
+     */
+    repositoryId?: string;
     /**
      * Repository URL where the alert was detected.
      */
@@ -79,7 +111,7 @@ export interface Alert {
      */
     state?: State;
     /**
-     * Title will only be rendered as text and does not support markdown formatting. There is a maximum character limit of 256.
+     * Title will only be rendered as text and does not support markdown formatting. There is a maximum character limit of 512.
      */
     title?: string;
     /**
@@ -130,6 +162,267 @@ export interface AlertAnalysisInstance {
     state?: State;
 }
 
+/**
+ * Request model for getting alerts by IDs with optional alert type filter.
+ */
+export interface AlertBatchRequest {
+    /**
+     * List of alert IDs to retrieve.
+     */
+    alertIds?: number[];
+    /**
+     * Alert type of the alert IDs.
+     */
+    alertType?: AlertType;
+}
+
+/**
+ * Request model for batch-updating alert states.
+ */
+export interface AlertBatchStateUpdateRequest {
+    /**
+     * The list of individual alert state changes to apply. Max 100 items per request.
+     */
+    alertStateUpdateList?: AlertStateUpdateForAlert[];
+    /**
+     * The alert type of the alerts being updated. Defaults to AICode if not specified.
+     */
+    alertType?: AlertType;
+}
+
+/**
+ * Persisted exploitability assessment for an alert.
+ */
+export interface AlertExploitability {
+    /**
+     * Identity that created the assessment.
+     */
+    createdBy?: string;
+    /**
+     * Resolved creator identity when available.
+     */
+    createdByIdentity?: VSSInterfaces.IdentityRef;
+    /**
+     * Server-controlled UTC creation time.
+     */
+    createdDate?: Date;
+    /**
+     * Evidence supporting the assessment.
+     */
+    evidence?: AlertExploitabilityEvidence[];
+    /**
+     * Server-generated exploitability assessment identifier.
+     */
+    exploitabilityId?: number;
+    /**
+     * Canonical branch ref on which the alert was assessed.
+     */
+    gitRef?: string;
+    /**
+     * Assessed exploitability level. Well-known values include <c>unknown</c>, <c>notExploitable</c>, <c>low</c>, <c>medium</c>, and <c>high</c>. Callers must allow unknown values.
+     */
+    level?: string;
+    /**
+     * Assessor-owned properties preserved without interpretation.
+     */
+    properties?: any;
+    /**
+     * Provider that produced the assessment. Omitted for assessments created without a provider.
+     */
+    provider?: AlertExploitabilityProvider;
+    /**
+     * SARIF submission provenance for SARIF-created assessments.
+     */
+    sarifSubmissionId?: number;
+}
+
+/**
+ * Request to append an exploitability assessment to an alert.
+ */
+export interface AlertExploitabilityCreateRequest {
+    /**
+     * Evidence supporting the assessment.
+     */
+    evidence?: AlertExploitabilityEvidenceRequest[];
+    /**
+     * Canonical branch ref on which the alert was assessed.
+     */
+    gitRef?: string;
+    /**
+     * Assessed exploitability level.
+     */
+    level?: AlertExploitabilityLevel;
+    /**
+     * Assessor-owned properties preserved without interpretation.
+     */
+    properties?: any;
+    /**
+     * Provider that produced the assessment. Requests without a provider are accepted as unattributed until provider identity is required.
+     */
+    provider?: AlertExploitabilityProvider;
+}
+
+/**
+ * Persisted evidence supporting an exploitability assessment.
+ */
+export interface AlertExploitabilityEvidence {
+    /**
+     * Server-generated evidence identifier.
+     */
+    evidenceId?: number;
+    /**
+     * Display title for the evidence link.
+     */
+    title?: string;
+    /**
+     * Absolute HTTPS evidence URL.
+     */
+    url?: string;
+}
+
+/**
+ * Evidence supplied when creating an exploitability assessment.
+ */
+export interface AlertExploitabilityEvidenceRequest {
+    /**
+     * Display title for the evidence link.
+     */
+    title?: string;
+    /**
+     * Absolute HTTPS evidence URL.
+     */
+    url?: string;
+}
+
+/**
+ * Exploitability level assigned to an alert assessment.
+ */
+export enum AlertExploitabilityLevel {
+    Unknown = 0,
+    NotExploitable = 1,
+    Low = 2,
+    Medium = 3,
+    High = 4,
+}
+
+/**
+ * Identifies the provider that produced an exploitability assessment.
+ */
+export interface AlertExploitabilityProvider {
+    /**
+     * Stable provider name. Required, 1 to 64 characters, and not whitespace only.
+     */
+    name?: string;
+    /**
+     * Optional provider-defined version used to produce the assessment. When specified, 1 to 64 characters and not whitespace only.
+     */
+    version?: string;
+}
+
+/**
+ * Describes the last accepted snapshot of an external job.
+ */
+export interface AlertJob {
+    /**
+     * Gets or sets the alerts associated with the job.
+     */
+    alertIds?: number[];
+    /**
+     * Gets or sets the artifacts produced by the job.
+     */
+    artifacts?: AlertJobArtifact[];
+    /**
+     * Gets or sets the requested branch reference.
+     */
+    branchRef?: string;
+    /**
+     * Gets or sets the identity that created the job.
+     */
+    createdBy?: string;
+    /**
+     * Gets or sets the date the job was created.
+     */
+    createdDate?: Date;
+    /**
+     * Gets or sets the provider-assigned job identifier.
+     */
+    jobId?: string;
+    /**
+     * Gets or sets the provider-defined job state.
+     */
+    jobState?: string;
+    /**
+     * Gets or sets the job type.
+     */
+    jobType?: AlertJobType;
+    /**
+     * Gets or sets the identity that last updated the job.
+     */
+    lastUpdatedBy?: string;
+    /**
+     * Gets or sets the date the job was last updated.
+     */
+    lastUpdatedDate?: Date;
+    /**
+     * Gets or sets provider-specific properties.
+     */
+    properties?: any;
+    /**
+     * Gets or sets the external job provider.
+     */
+    provider?: string;
+    /**
+     * Gets or sets the storage revision used for optimistic concurrency.
+     */
+    revision?: number;
+}
+
+/**
+ * Describes a canonical artifact produced by an external job.
+ */
+export interface AlertJobArtifact {
+    /**
+     * Gets or sets the artifact type.
+     */
+    type?: AlertJobArtifactType;
+    /**
+     * Gets or sets the externally addressable artifact URL.
+     */
+    url?: string;
+}
+
+/**
+ * Identifies the supported artifact types produced by an alert job.
+ */
+export enum AlertJobArtifactType {
+    /**
+     * An artifact type not recognized by this client version.
+     */
+    Unknown = 0,
+    /**
+     * An Azure Repos pull request.
+     */
+    PullRequest = 1,
+}
+
+/**
+ * Identifies the supported alert job workflows.
+ */
+export enum AlertJobType {
+    /**
+     * An alert job type not recognized by this client version.
+     */
+    Unknown = 0,
+    /**
+     * A WIM workflow that creates a pull request.
+     */
+    WIMAutoPR = 1,
+    /**
+     * An AI alert consolidation workflow.
+     */
+    AIAlertConsolidation = 2,
+}
+
 export enum AlertListExpandOption {
     /**
      * No Expands.
@@ -139,6 +432,10 @@ export enum AlertListExpandOption {
      * Return a minimal representation of an alert.
      */
     Minimal = 1,
+    /**
+     * Return only the count of active alerts grouped by alert type.
+     */
+    Count = 2,
 }
 
 /**
@@ -156,6 +453,20 @@ export interface AlertMetadata {
 }
 
 /**
+ * Alert metadata.
+ */
+export interface AlertMetadataBatchRequest {
+    /**
+     * List of alert IDs.
+     */
+    alertIds?: number[];
+    /**
+     * The flag to control error policy in a bulk get work items request. Possible options are {Fail, Omit}.
+     */
+    errorPolicy?: AlertMetadataErrorPolicy;
+}
+
+/**
  * Used to represent an update in a relationship between an alert and an artifact.
  */
 export interface AlertMetadataChange {
@@ -169,10 +480,87 @@ export interface AlertMetadataChange {
     metadataChange?: MetadataChange;
 }
 
+/**
+ * Enum to control error policy in a bulk get alert metadata items request.
+ */
+export enum AlertMetadataErrorPolicy {
+    /**
+     * Fail error policy: if an alert id is not found, the whole request fails.
+     */
+    Fail = 1,
+    /**
+     * Omit error policy: if an alert id is not found, it will be omitted from the results.
+     */
+    Omit = 2,
+}
+
+/**
+ * Criteria for the POST alerts query endpoint. Only metadata type filtering is supported here; use GET alerts with SearchCriteria for other filters.
+ */
+export interface AlertMetadataQueryCriteria {
+    /**
+     * Filters alerts by linkage to specific metadata types (e.g. "pullRequest", "WorkItem"). A value of "true" requires the alert to be linked to that metadata type, "false" requires it not be linked. All entries must be satisfied for an alert to be returned.
+     */
+    metadataTypeFilters?: { [key: string] : boolean; };
+}
+
 export interface AlertStateUpdate {
     dismissedComment?: string;
     dismissedReason?: DismissalType;
     state?: State;
+}
+
+/**
+ * Represents a state update for a single alert within a batch request.
+ */
+export interface AlertStateUpdateForAlert {
+    /**
+     * The ID of the alert to update.
+     */
+    alertId?: number;
+    /**
+     * Comment for dismissal (e.g., "Dismissed by AI scan validation").
+     */
+    dismissedComment?: string;
+    /**
+     * Reason for dismissal. Required when State == Dismissed.
+     */
+    dismissedReason?: DismissalType;
+    /**
+     * The state to transition the alert to. Only Active and Dismissed are supported.
+     */
+    state?: State;
+}
+
+/**
+ * Provider-recommended disposition for an alert.
+ */
+export enum AlertTriageDisposition {
+    /**
+     * Triage is inconclusive, or a persisted disposition is not recognized.
+     */
+    Inconclusive = 0,
+    Fix = 1,
+    NoFix = 2,
+    /**
+     * Deprecated compatibility value for providers requiring more evidence. Normalized to Inconclusive.
+     */
+    NeedsEvidence = 4,
+}
+
+/**
+ * Urgency assigned to a triage assessment or decision.
+ */
+export enum AlertTriageUrgency {
+    /**
+     * The upstream urgency is unknown or not recognized.
+     */
+    Unknown = 0,
+    Immediate = 1,
+    Accelerated = 2,
+    Routine = 3,
+    Deferred = 4,
+    NotApplicable = 5,
 }
 
 export enum AlertType {
@@ -196,6 +584,14 @@ export enum AlertType {
      * The code uses a dependency with potential license incompliance.
      */
     License = 4,
+    /**
+     * The code contains a weakness determined by AI-powered analysis.
+     */
+    AICode = 5,
+    /**
+     * The code uses a dependency flagged as malware by the GitHub Advisory Database.
+     */
+    Malware = 6,
 }
 
 export enum AlertValidationRequestStatus {
@@ -225,6 +621,7 @@ export enum AlertValidationRequestStatus {
  * Validity data for an alert that will be part of Alerts APIs and UI.
  */
 export interface AlertValidityInfo {
+    isDynamicAnalysisSupported?: boolean;
     validityLastCheckedDate?: Date;
     validityStatus?: AlertValidityStatus;
 }
@@ -239,7 +636,7 @@ export enum AlertValidityStatus {
      */
     Unknown = 1,
     /**
-     * When atleast one validation fingerprint associated to the alert is exploitable.
+     * When at least one validation fingerprint associated to the alert is exploitable.
      */
     Active = 2,
     /**
@@ -358,6 +755,399 @@ export interface AnalysisResult {
     lastSeenInstanceId?: number;
     result?: Result;
     state?: State;
+}
+
+/**
+ * Full persisted triage assessment from one provider for one alert and Git ref.
+ */
+export interface AssessmentDetail {
+    /**
+     * Service-generated identifier for this assessment. It is unique within the alert and Git ref.
+     */
+    alertAssessmentId?: number;
+    /**
+     * Provider assessment of whether the alert participates in an attack path.
+     */
+    attackPath?: string;
+    /**
+     * Provider classification of the alert.
+     */
+    classification?: string;
+    /**
+     * Commit the assessment was evaluated against. Absent when the provider did not supply one.
+     */
+    commitId?: string;
+    /**
+     * Identity of the user that published the submission. The persisted creator id is Id. Absent for submissions persisted before creator auditing.
+     */
+    createdBy?: VSSInterfaces.IdentityRef;
+    /**
+     * UTC timestamp at which the submission was persisted. Absent for submissions persisted before creator auditing.
+     */
+    createdDate?: Date;
+    /**
+     * Per-dimension values and their supporting metadata, such as exploitability or attacker position. Not persisted yet; empty until the data layer stores it.
+     */
+    dimensions?: AssessmentDimension[];
+    /**
+     * Provider-recommended disposition: <c>Fix</c>, <c>NoFix</c>, or <c>Inconclusive</c>.
+     */
+    disposition?: AlertTriageDisposition;
+    /**
+     * UTC timestamp at which the provider evaluated the alert.
+     */
+    evaluatedAt?: Date;
+    /**
+     * Evidence references and reason codes supporting the provider's decisions.
+     */
+    evidence?: AssessmentEvidence[];
+    /**
+     * Provider assessment of whether the alert is exploitable. Null when unknown. Not persisted yet; absent until the data layer stores it.
+     */
+    exploitable?: boolean;
+    /**
+     * Provider-defined reference to the assessment in an external system. Absent when the provider did not supply one.
+     */
+    externalReferenceId?: string;
+    /**
+     * Origin of the assessment.
+     */
+    kind?: AssessmentKind;
+    /**
+     * Provider-defined JSON descriptions of evidence that was unavailable.
+     */
+    missingEvidence?: any[];
+    /**
+     * Provider-defined identifier for the execution that produced the submission.
+     */
+    moduleRunId?: string;
+    /**
+     * Provider state indicating whether assessment processing is complete.
+     */
+    processingState?: string;
+    /**
+     * Provider-defined scalar properties of the assessment, such as a CVSS vector or CIA impact ratings. Not persisted yet; empty until the data layer stores it.
+     */
+    properties?: { [key: string] : string; };
+    /**
+     * Provider module and version that produced the assessment.
+     */
+    provider?: AssessmentProvider;
+    /**
+     * Provider-specific JSON that is preserved without interpretation.
+     */
+    providerExtensions?: any;
+    /**
+     * Alert and Git ref the assessment applies to.
+     */
+    scope?: AssessmentScope;
+    /**
+     * Provider severity assessment.
+     */
+    severity?: TriageSignalSeverity;
+    /**
+     * Server-generated identifier of the submission that delivered the assessment.
+     */
+    submissionId?: number;
+    /**
+     * Provider-assessed urgency of acting on the alert.
+     */
+    urgency?: AlertTriageUrgency;
+}
+
+/**
+ * One named dimension of an assessment, such as exploitability or attacker position.
+ */
+export interface AssessmentDimension {
+    /**
+     * Dimension name.
+     */
+    name?: string;
+    /**
+     * Metadata entries describing how the value was determined.
+     */
+    properties?: AssessmentDimensionProperty[];
+    /**
+     * Provider-assessed value of the dimension.
+     */
+    value?: string;
+}
+
+/**
+ * Metadata describing how an assessment dimension value was determined.
+ */
+export interface AssessmentDimensionProperty {
+    /**
+     * Provider confidence in the dimension value, when supplied.
+     */
+    confidence?: number;
+    /**
+     * Method used to gather the supporting evidence, when supplied.
+     */
+    evidenceMethod?: string;
+    /**
+     * Identifiers of the evidence supporting the dimension value.
+     */
+    evidenceRefs?: string[];
+    /**
+     * UTC timestamp at which the provider observed the value, when supplied.
+     */
+    observedUtc?: Date;
+    /**
+     * Severity value associated with the dimension, when the provider supplies one.
+     */
+    severityValue?: string;
+    /**
+     * State of the dimension value, such as Asserted.
+     */
+    state?: string;
+}
+
+/**
+ * Evidence supporting one decision axis of an assessment.
+ */
+export interface AssessmentEvidence {
+    /**
+     * Decision dimension supported by the evidence, such as classification or severity.
+     */
+    axis?: string;
+    /**
+     * Provider evidence identifier that supports the decision.
+     */
+    evidenceId?: string;
+    /**
+     * Provider reason code explaining how the evidence supports the decision.
+     */
+    reasonCode?: string;
+    /**
+     * Human-readable title of the evidence. Not persisted yet.
+     */
+    title?: string;
+    /**
+     * Link to the evidence. Not persisted yet.
+     */
+    url?: string;
+}
+
+/**
+ * Origin of a triage assessment.
+ */
+export enum AssessmentKind {
+    /**
+     * Assessment produced by an assessment provider.
+     */
+    AssessmentProvider = 0,
+    /**
+     * Assessment produced by the initial scanner run.
+     */
+    InitialScanner = 1,
+}
+
+/**
+ * One page of the triage assessments stored for an alert, newest first. The continuation token for the next page is returned in the <c>x-ms-continuationtoken</c> response header.
+ */
+export interface AssessmentList {
+    /**
+     * Assessments in this page, newest first.
+     */
+    assessments?: AssessmentSummary[];
+    /**
+     * Alert the list is restricted to.
+     */
+    scope?: AssessmentScope;
+}
+
+/**
+ * Provider module and version that produced a triage assessment.
+ */
+export interface AssessmentProvider {
+    /**
+     * Stable provider module name, such as SIFT, Argus, or LLM.
+     */
+    name?: string;
+    /**
+     * Provider-defined module version used to produce the assessment.
+     */
+    version?: string;
+}
+
+/**
+ * Alert and Git ref that an assessment applies to.
+ */
+export interface AssessmentScope {
+    /**
+     * Alert evaluated by the provider.
+     */
+    alertId?: number;
+    /**
+     * Canonical branch ref on which the alert was evaluated.
+     */
+    gitRef?: string;
+}
+
+/**
+ * Identifying summary of a stored triage assessment. Use AlertAssessmentId and GitRef to retrieve the full AssessmentDetail.
+ */
+export interface AssessmentSummary {
+    /**
+     * Service-generated identifier for this assessment. It is unique within the alert and Git ref.
+     */
+    alertAssessmentId?: number;
+    /**
+     * UTC timestamp at which the provider evaluated the alert.
+     */
+    evaluatedAt?: Date;
+    /**
+     * Canonical branch ref on which the alert was evaluated.
+     */
+    gitRef?: string;
+    /**
+     * Origin of the assessment.
+     */
+    kind?: AssessmentKind;
+    /**
+     * Provider module and version that produced the assessment.
+     */
+    provider?: AssessmentProvider;
+}
+
+/**
+ * Payload sent by the autofix pipeline to report the outcome of a run.
+ */
+export interface AutofixCallbackRequest {
+    /**
+     * Optional diagnostic detail captured by the pipeline when the run fails — the tail of the pipeline run log (where the failing step's output is), bounded by the pipeline to fit the trace message size limit. Null or empty for successful runs or when no output was captured.
+     */
+    errorDetails?: string;
+    /**
+     * Orchestration plan id (System.PlanId) of the pipeline run reporting this callback.
+     */
+    pipelinePlanId?: string;
+    pullRequestId?: number;
+    requestId?: number;
+    /**
+     * Terminal status reported by the pipeline.
+     */
+    status?: AutofixCallbackStatus;
+    /**
+     * Total nanoAIU consumed by the autofix binary.
+     */
+    tokenUsage?: number;
+}
+
+export enum AutofixCallbackStatus {
+    /**
+     * The pipeline completed successfully and a pull request was created.
+     */
+    Done = 0,
+    /**
+     * The pipeline or post-processing failed.
+     */
+    Failed = 1,
+    /**
+     * The pipeline completed successfully but the autofix binary produced no changes, so no pull request was created.
+     */
+    NoChangesProduced = 2,
+    /**
+     * The pipeline completed successfully and determined that the alert is a false positive, so no pull request was created.
+     */
+    FalsePositive = 3,
+    /**
+     * The target file referenced by the analysis could not be found.
+     */
+    TargetFileNotFound = 4,
+    /**
+     * The push was rejected by the commit author email validation policy.
+     */
+    CommitAuthorEmailValidationFailed = 5,
+}
+
+/**
+ * Represents an autofix request resource.
+ */
+export interface AutofixRequest {
+    createdDate?: Date;
+    failedReason?: AutofixRequestFailedReason;
+    pipelinePlanId?: string;
+    pullRequestId?: number;
+    requestId?: number;
+    status?: AutofixRequestStatus;
+}
+
+/**
+ * Indicates the reason an autofix request failed. Maps to TINYINT (nullable) in the database.
+ */
+export enum AutofixRequestFailedReason {
+    /**
+     * Default sentinel value; not a valid failure reason.
+     */
+    None = 0,
+    /**
+     * The autofix pipeline run completed with a failure status.
+     */
+    PipelineFailed = 1,
+    /**
+     * The autofix pipeline did not complete within the allowed time window.
+     */
+    PipelineTimedOut = 2,
+    /**
+     * The expected callback from the pipeline was never received.
+     */
+    CallbackNotReceived = 3,
+    /**
+     * The processor job encountered an error.
+     */
+    ProcessorJobFailed = 4,
+    /**
+     * The pipeline completed successfully but produced no changes, so no pull request was created. A valid terminal outcome surfaced as a failure with this distinct reason.
+     */
+    NoChanges = 5,
+    /**
+     * The target project's agent pool could not be found or has not been authorized for use, so the validation pipeline could not be queued. This is a user/configuration error.
+     */
+    AgentPoolUnavailable = 6,
+    /**
+     * The alert ref cannot be resolved to an existing branch because the pull request or merge ref, source branch, or normal branch no longer exists.
+     */
+    BranchNotResolvable = 7,
+    /**
+     * The pipeline completed successfully and determined that the alert is a false positive, so no pull request was created. This is a terminal non-PR result, not an operational pipeline failure.
+     */
+    FalsePositive = 8,
+    /**
+     * The target file referenced by the analysis could not be found.
+     */
+    TargetFileNotFound = 9,
+    /**
+     * The push was rejected by the commit author email validation policy.
+     */
+    CommitAuthorEmailValidationFailed = 10,
+}
+
+/**
+ * Indicates the lifecycle status of an autofix request. Maps to TINYINT in the database.
+ */
+export enum AutofixRequestStatus {
+    /**
+     * Default sentinel value; not a valid operational status.
+     */
+    None = 0,
+    /**
+     * The request has been created and is waiting for a pipeline to be triggered.
+     */
+    Pending = 1,
+    /**
+     * The pipeline has been triggered and is currently running.
+     */
+    PipelineRunning = 2,
+    /**
+     * The pipeline completed successfully and a pull request was created.
+     */
+    Done = 3,
+    /**
+     * The pipeline or post-processing failed.
+     */
+    Failed = 4,
 }
 
 export interface Branch {
@@ -513,6 +1303,11 @@ export interface DependencyResult {
     versionControlFilePath?: VersionControlFilePath;
 }
 
+export enum DependencyScope {
+    Runtime = 0,
+    Development = 1,
+}
+
 /**
  * Information about an alert dismissal
  */
@@ -565,6 +1360,35 @@ export enum DismissalType {
      * Dismissal indicating backend detection tool was upgraded and the alert is not detected by the new version of tool.
      */
     ToolUpgrade = 5,
+    /**
+     * Dismissal indicating the affected dependency is not distributed to end users.
+     */
+    NotDistributed = 6,
+    /**
+     * Dismissal indicating another security alert tracks the same finding.
+     */
+    Duplicate = 7,
+}
+
+/**
+ * Draft alert projection returned by the Draft Alert API.
+ */
+export interface DraftAlert extends Alert {
+    /**
+     * Highest mapped SARIF submission ID for this alert and branch, when available.
+     */
+    sarifSubmissionId?: number;
+}
+
+/**
+ * Metadata returned after a repository-scoped evidence upload request. Storage-specific identifiers are deliberately not exposed to callers.
+ */
+export interface Evidence {
+    evidenceId?: string;
+    /**
+     * Stable AdvancedSecurity URL to download the file. It may redirect to a short-lived storage URL.
+     */
+    url?: string;
 }
 
 export enum ExpandOption {
@@ -609,6 +1433,10 @@ export interface License {
      */
     state?: LicenseState;
     /**
+     * License type
+     */
+    type?: LicenseType;
+    /**
      * Url for license information
      */
     url?: string;
@@ -627,6 +1455,40 @@ export enum LicenseState {
      * Information of the license has been harvested by ClearlyDefined
      */
     Harvested = 2,
+}
+
+/**
+ * Enumerates types of licenses.
+ */
+export enum LicenseType {
+    /**
+     * The license type is unknown or not specified.
+     */
+    Unknown = 0,
+    /**
+     * A permissive license allows software to be freely used, modified, and distributed with minimal restrictions. Examples: MIT, Apache 2.0.
+     */
+    Permissive = 1,
+    /**
+     * A weak copyleft license requires modifications to the software to be shared under the same license, but does not impose restrictions on larger works that include the software. Examples: LGPL.
+     */
+    WeakCopyleft = 2,
+    /**
+     * A strong copyleft license requires that any derivative works or larger works that include the software must also be distributed under the same license. Examples: GPL.
+     */
+    StrongCopyleft = 3,
+    /**
+     * A network copyleft license extends the copyleft requirement to software that is accessed over a network, requiring the source code to be made available. Examples: AGPL.
+     */
+    NetworkCopyleft = 4,
+    /**
+     * A license that does not fit into the standard categories or is custom-defined. In CG, it indicates a commercial license.
+     */
+    Other = 5,
+    /**
+     * No assertion is made about the license type, leaving it unspecified.
+     */
+    NoAssertion = 6,
 }
 
 export interface LogicalLocation {
@@ -702,9 +1564,17 @@ export enum MetadataOperation {
  */
 export interface PhysicalLocation {
     /**
+     * Additional properties for where the issue was found
+     */
+    additionalProperties?: { [key: string] : any; };
+    /**
      * Path of the file where the issue was found
      */
     filePath?: string;
+    /**
+     * Indicates whether the path is a valid Git path that exists in the git repository associated with the alert.
+     */
+    isValidGitPath?: boolean;
     /**
      * Details about the location where the issue was found including a snippet
      */
@@ -750,6 +1620,10 @@ export interface RelationMetadata {
      * Any additional attributes of the metadata.
      */
     attributes?: { [key: string] : any; };
+    /**
+     * The properties of the metadata.
+     */
+    properties?: { [key: string] : any; };
     /**
      * The type of the metadata.
      */
@@ -880,6 +1754,18 @@ export enum SarifJobStatus {
      * The job type when it is queued on exception
      */
     Requeued = 4,
+    /**
+     * The job is currently being processed in the concurrent processing workflow exclusive for no autofix flows
+     */
+    ConcurrentProcessing = 5,
+    /**
+     * The original AI SARIF has been superseded by a consolidated SARIF (AI alert consolidation experiment). Terminal status: the original is never processed for alerts and is never re-consolidated.
+     */
+    Consolidated = 6,
+    /**
+     * An original AI SARIF awaiting consolidation (AI alert consolidation experiment). Excluded from normal alert processing; selected by the consolidation job, which moves it to Consolidated once it has launched the consolidation pipeline.
+     */
+    WaitingConsolidation = 7,
 }
 
 export interface SarifUploadStatus {
@@ -911,9 +1797,25 @@ export interface SearchCriteria {
      */
     dependencyName?: string;
     /**
+     * If provided, only alerts for dependencies in this scope are returned. <br />Otherwise, return alerts regardless of scope. <br />Only applicable for dependency alerts.
+     */
+    dependencyScope?: DependencyScope;
+    /**
+     * If provided, only alerts whose advisory has an EPSS percentile less than or equal to this value are returned. Alerts without EPSS metadata are excluded when either bound is provided. <br />Only applicable for dependency alerts.
+     */
+    epssPercentileMax?: number;
+    /**
+     * If provided, only alerts whose advisory has an EPSS percentile greater than or equal to this value are returned. Alerts without EPSS metadata are excluded when either bound is provided. <br />Only applicable for dependency alerts.
+     */
+    epssPercentileMin?: number;
+    /**
      * If provided, only return alerts last seen after this date. <br />Otherwise return all alerts.
      */
     fromDate?: Date;
+    /**
+     * If provided, filters alerts based on whether they have linked work items. <br />Set to "true" to return only alerts with linked work items. <br />Set to "false" to return only alerts without linked work items. <br />If not provided, returns all alerts regardless of linked work items. <br />Not applicable for secret and dependency scanning alerts. <br />This property will be deprecated in the future; prefer filtering by metadata type instead.
+     */
+    hasLinkedWorkItems?: boolean;
     /**
      * If provided, only return alerts whose titles match this pattern.
      */
@@ -938,6 +1840,10 @@ export interface SearchCriteria {
      * If provided with pipelineName, only return alerts detected in this pipeline phase <br />Otherwise, return alerts detected in all phases. <br />Not applicable for secret alerts.
      */
     phaseName?: string;
+    /**
+     * If provided with pipelineId, only return alerts detected in this pipeline <br />Otherwise, return alerts detected in all pipelines.
+     */
+    pipelineId?: number;
     /**
      * If provided, only return alerts detected in this pipeline. <br />Otherwise, return alerts detected in all pipelines. <br />Not applicable for secret alerts.
      */
@@ -970,6 +1876,10 @@ export interface SearchCriteria {
      * If provided with toolName, only return alerts detected by this tool. <br />Otherwise, return alerts detected by all tools.
      */
     toolName?: string;
+    /**
+     * If provided, only return alerts detected by these tools. <br />Takes precedence over ToolName when populated. <br />Requires the EnableMultiToolSelection feature flag.
+     */
+    toolNames?: string[];
     /**
      * If provided, only return alerts with the validity specified here. If the validity status is Unknown, fetch alerts of all validity results. <br />Only applicable for secret alerts. <br />Filtering by validity status may cause less alerts to be returned than requested with TOP parameter. <br />Due to this behavior, the ContinuationToken(<![CDATA[<header name>]]>) in the response header should be relied on to decide if another batch needs to be fetched.
      */
@@ -1008,12 +1918,20 @@ export enum State {
      * The tool has determined that the issue is no longer a risk
      */
     AutoDismissed = 8,
+    /**
+     * Alert is in a draft state and is only visible to identities in the Advanced Security draft-alert privileged identity list. Filtered out of all Get alert responses (results and counts) for non-privileged callers.
+     */
+    Draft = 16,
 }
 
 /**
  * An Analysis tool that can generate security alerts
  */
 export interface Tool {
+    /**
+     * Whether the tool produces deterministic results. Used to group tools in the alerts filter UI.
+     */
+    isDeterministic?: boolean;
     /**
      * Name of the tool
      */
@@ -1022,6 +1940,166 @@ export interface Tool {
      * The rules that the tool defines
      */
     rules?: Rule[];
+    /**
+     * String representation of the tool version
+     */
+    toolVersion?: string;
+}
+
+/**
+ * Raw provider assessment for one alert and Git ref.
+ */
+export interface TriageSignalAssessment {
+    /**
+     * Alert evaluated by the provider.
+     */
+    alertId?: number;
+    /**
+     * Optional provider-defined identifier of the assessment, at most 128 characters. It is only carried in the serialized request; it is not persisted and the service generates the stored alert assessment ID.
+     */
+    assessmentId?: string;
+    /**
+     * Provider assessment of whether the alert participates in an attack path.
+     */
+    attackPath?: string;
+    /**
+     * Provider classification of the alert.
+     */
+    classification?: string;
+    /**
+     * Optional commit the assessment was evaluated against, at most 512 characters.
+     */
+    commitId?: string;
+    /**
+     * Evidence references and reason codes supporting the provider's decisions.
+     */
+    decisionEvidence?: TriageSignalDecisionEvidence[];
+    /**
+     * Required provider-recommended disposition for the alert. Persisted as the normalized enum name: <c>Fix</c>, <c>NoFix</c>, or <c>Inconclusive</c>.
+     */
+    disposition?: AlertTriageDisposition;
+    /**
+     * UTC timestamp at which the provider evaluated the alert.
+     */
+    evaluatedAt?: Date;
+    /**
+     * Optional provider-defined reference to the assessment in an external system, at most 128 characters.
+     */
+    externalReferenceId?: string;
+    /**
+     * Canonical branch ref on which the alert was evaluated.
+     */
+    gitRef?: string;
+    /**
+     * Optional origin of the assessment. Defaults to AssessmentProvider.
+     */
+    kind?: AssessmentKind;
+    /**
+     * Provider-defined JSON descriptions of evidence that was unavailable and may limit assessment confidence.
+     */
+    missingEvidence?: any[];
+    /**
+     * Provider state indicating whether assessment processing is complete.
+     */
+    processingState?: string;
+    /**
+     * Provider-specific JSON that is preserved without interpretation.
+     */
+    providerExtensions?: any;
+    /**
+     * Provider severity assessment.
+     */
+    severity?: TriageSignalSeverity;
+    /**
+     * Required provider-assessed urgency of acting on the alert. Persisted using the validated enum name.
+     */
+    urgency?: AlertTriageUrgency;
+}
+
+/**
+ * Associates provider evidence records with a decision axis.
+ */
+export interface TriageSignalDecisionEvidence {
+    /**
+     * Decision dimension supported by the evidence, such as classification or severity.
+     */
+    axis?: string;
+    /**
+     * Provider evidence identifiers that support the decision.
+     */
+    evidenceIds?: string[];
+    /**
+     * Provider reason code explaining how the evidence supports the decision.
+     */
+    reasonCode?: string;
+}
+
+/**
+ * Identifies the provider module and execution that produced a triage batch.
+ */
+export interface TriageSignalModule {
+    /**
+     * Stable provider module name.
+     */
+    name?: string;
+    /**
+     * Provider-defined identifier for the execution that produced this submission.
+     */
+    runId?: string;
+    /**
+     * Provider-defined module version used to produce the assessments.
+     */
+    version?: string;
+}
+
+/**
+ * Provider severity rating and optional numeric score.
+ */
+export interface TriageSignalSeverity {
+    /**
+     * Provider severity category, such as low, medium, high, or critical.
+     */
+    rating?: string;
+    /**
+     * Optional numeric severity score in the provider's declared scoring system.
+     */
+    score?: number;
+    /**
+     * Scoring system used for Score, such as CVSS.
+     */
+    system?: string;
+}
+
+/**
+ * Provider-neutral batch of triage assessments submitted for durable admission.
+ */
+export interface TriageSignalSubmissionRequest {
+    /**
+     * Assessments to admit as one atomic submission.
+     */
+    assessments?: TriageSignalAssessment[];
+    /**
+     * Version of the provider-neutral submission contract.
+     */
+    contractVersion?: string;
+    /**
+     * Identifies the provider module and execution that produced the assessments.
+     */
+    module?: TriageSignalModule;
+}
+
+/**
+ * Receipt returned after a triage submission is durably admitted.
+ */
+export interface TriageSignalSubmissionResponse {
+    /**
+     * Number of assessments supplied in the accepted submission.
+     */
+    assessmentCount?: number;
+    /**
+     * Durable server-generated identifier for the accepted submission.
+     */
+    submissionId?: number;
 }
 
 export interface UxFilters {
@@ -1074,11 +2152,23 @@ export interface UxFilters {
 
 export interface ValidationFingerprint {
     /**
+     * The key value representation of the asset fingerprint.
+     */
+    assetFingerprint?: { [key: string] : string; };
+    /**
+     * Represents the CrossCompanyCorrelatingId for the secret in the ValidationFingerprintJson.
+     */
+    c3Id?: string;
+    /**
+     * A normalized string representation of the validation tool version.
+     */
+    normalizedValidationToolVersion?: number;
+    /**
      * The hash associated to the secret.
      */
     validationFingerprintHash?: string;
     /**
-     * The JSON representation of the secret.
+     * The JSON representation of the secret. Be aware that this field may contain the secret in its unencrypted form. Please exercise caution when using this field.
      */
     validationFingerprintJson?: string;
     /**
@@ -1115,6 +2205,14 @@ export enum ValidationResult {
      * Represents a secret where no determination can be made about its exploitability.
      */
     Inconclusive = 3,
+    /**
+     * Represents a secret where we are unable to validate, e.g. dynamic validator missing.
+     */
+    ValidationNotSupported = 4,
+    /**
+     * Represents a secret where the validation process failed due to a transient error, e.g. network issue. This result indicates that the validation process should be retried.
+     */
+    TransientError = 5,
 }
 
 /**
@@ -1187,17 +2285,80 @@ export var TypeInfo = {
     },
     AlertAnalysisInstance: <any>{
     },
+    AlertBatchRequest: <any>{
+    },
+    AlertBatchStateUpdateRequest: <any>{
+    },
+    AlertExploitability: <any>{
+    },
+    AlertExploitabilityCreateRequest: <any>{
+    },
+    AlertExploitabilityLevel: {
+        enumValues: {
+            "unknown": 0,
+            "notExploitable": 1,
+            "low": 2,
+            "medium": 3,
+            "high": 4
+        }
+    },
+    AlertJob: <any>{
+    },
+    AlertJobArtifact: <any>{
+    },
+    AlertJobArtifactType: {
+        enumValues: {
+            "unknown": 0,
+            "pullRequest": 1
+        }
+    },
+    AlertJobType: {
+        enumValues: {
+            "unknown": 0,
+            "wimAutoPR": 1,
+            "aiAlertConsolidation": 2
+        }
+    },
     AlertListExpandOption: {
         enumValues: {
             "none": 0,
-            "minimal": 1
+            "minimal": 1,
+            "count": 2
         }
     },
     AlertMetadata: <any>{
     },
+    AlertMetadataBatchRequest: <any>{
+    },
     AlertMetadataChange: <any>{
     },
+    AlertMetadataErrorPolicy: {
+        enumValues: {
+            "fail": 1,
+            "omit": 2
+        }
+    },
     AlertStateUpdate: <any>{
+    },
+    AlertStateUpdateForAlert: <any>{
+    },
+    AlertTriageDisposition: {
+        enumValues: {
+            "inconclusive": 0,
+            "fix": 1,
+            "noFix": 2,
+            "needsEvidence": 4
+        }
+    },
+    AlertTriageUrgency: {
+        enumValues: {
+            "unknown": 0,
+            "immediate": 1,
+            "accelerated": 2,
+            "routine": 3,
+            "deferred": 4,
+            "notApplicable": 5
+        }
     },
     AlertType: {
         enumValues: {
@@ -1205,7 +2366,9 @@ export var TypeInfo = {
             "dependency": 1,
             "secret": 2,
             "code": 3,
-            "license": 4
+            "license": 4,
+            "aiCode": 5,
+            "malware": 6
         }
     },
     AlertValidationRequestStatus: {
@@ -1238,6 +2401,60 @@ export var TypeInfo = {
     AnalysisInstance: <any>{
     },
     AnalysisResult: <any>{
+    },
+    AssessmentDetail: <any>{
+    },
+    AssessmentDimension: <any>{
+    },
+    AssessmentDimensionProperty: <any>{
+    },
+    AssessmentKind: {
+        enumValues: {
+            "assessmentProvider": 0,
+            "initialScanner": 1
+        }
+    },
+    AssessmentList: <any>{
+    },
+    AssessmentSummary: <any>{
+    },
+    AutofixCallbackRequest: <any>{
+    },
+    AutofixCallbackStatus: {
+        enumValues: {
+            "done": 0,
+            "failed": 1,
+            "noChangesProduced": 2,
+            "falsePositive": 3,
+            "targetFileNotFound": 4,
+            "commitAuthorEmailValidationFailed": 5
+        }
+    },
+    AutofixRequest: <any>{
+    },
+    AutofixRequestFailedReason: {
+        enumValues: {
+            "none": 0,
+            "pipelineFailed": 1,
+            "pipelineTimedOut": 2,
+            "callbackNotReceived": 3,
+            "processorJobFailed": 4,
+            "noChanges": 5,
+            "agentPoolUnavailable": 6,
+            "branchNotResolvable": 7,
+            "falsePositive": 8,
+            "targetFileNotFound": 9,
+            "commitAuthorEmailValidationFailed": 10
+        }
+    },
+    AutofixRequestStatus: {
+        enumValues: {
+            "none": 0,
+            "pending": 1,
+            "pipelineRunning": 2,
+            "done": 3,
+            "failed": 4
+        }
     },
     Branch: <any>{
     },
@@ -1280,6 +2497,12 @@ export var TypeInfo = {
     },
     DependencyResult: <any>{
     },
+    DependencyScope: {
+        enumValues: {
+            "runtime": 0,
+            "development": 1
+        }
+    },
     Dismissal: <any>{
     },
     DismissalType: {
@@ -1289,8 +2512,12 @@ export var TypeInfo = {
             "acceptedRisk": 2,
             "falsePositive": 3,
             "agreedToGuidance": 4,
-            "toolUpgrade": 5
+            "toolUpgrade": 5,
+            "notDistributed": 6,
+            "duplicate": 7
         }
+    },
+    DraftAlert: <any>{
     },
     ExpandOption: {
         enumValues: {
@@ -1305,6 +2532,17 @@ export var TypeInfo = {
             "unknown": 0,
             "notHarvested": 1,
             "harvested": 2
+        }
+    },
+    LicenseType: {
+        enumValues: {
+            "unknown": 0,
+            "permissive": 1,
+            "weakCopyleft": 2,
+            "strongCopyleft": 3,
+            "networkCopyleft": 4,
+            "other": 5,
+            "noAssertion": 6
         }
     },
     LogicalLocation: <any>{
@@ -1343,7 +2581,10 @@ export var TypeInfo = {
             "queued": 1,
             "completed": 2,
             "failed": 3,
-            "requeued": 4
+            "requeued": 4,
+            "concurrentProcessing": 5,
+            "consolidated": 6,
+            "waitingConsolidation": 7
         }
     },
     SarifUploadStatus: <any>{
@@ -1368,8 +2609,13 @@ export var TypeInfo = {
             "active": 1,
             "dismissed": 2,
             "fixed": 4,
-            "autoDismissed": 8
+            "autoDismissed": 8,
+            "draft": 16
         }
+    },
+    TriageSignalAssessment: <any>{
+    },
+    TriageSignalSubmissionRequest: <any>{
     },
     UxFilters: <any>{
     },
@@ -1382,7 +2628,9 @@ export var TypeInfo = {
             "none": 0,
             "exploitable": 1,
             "notExploitable": 2,
-            "inconclusive": 3
+            "inconclusive": 3,
+            "validationNotSupported": 4,
+            "transientError": 5
         }
     },
 };
@@ -1449,10 +2697,66 @@ TypeInfo.AlertAnalysisInstance.fields = {
     }
 };
 
+TypeInfo.AlertBatchRequest.fields = {
+    alertType: {
+        enumType: TypeInfo.AlertType
+    }
+};
+
+TypeInfo.AlertBatchStateUpdateRequest.fields = {
+    alertStateUpdateList: {
+        isArray: true,
+        typeInfo: TypeInfo.AlertStateUpdateForAlert
+    },
+    alertType: {
+        enumType: TypeInfo.AlertType
+    }
+};
+
+TypeInfo.AlertExploitability.fields = {
+    createdDate: {
+        isDate: true,
+    }
+};
+
+TypeInfo.AlertExploitabilityCreateRequest.fields = {
+    level: {
+        enumType: TypeInfo.AlertExploitabilityLevel
+    }
+};
+
+TypeInfo.AlertJob.fields = {
+    artifacts: {
+        isArray: true,
+        typeInfo: TypeInfo.AlertJobArtifact
+    },
+    createdDate: {
+        isDate: true,
+    },
+    jobType: {
+        enumType: TypeInfo.AlertJobType
+    },
+    lastUpdatedDate: {
+        isDate: true,
+    }
+};
+
+TypeInfo.AlertJobArtifact.fields = {
+    type: {
+        enumType: TypeInfo.AlertJobArtifactType
+    }
+};
+
 TypeInfo.AlertMetadata.fields = {
     metadata: {
         isArray: true,
         typeInfo: TypeInfo.Metadata
+    }
+};
+
+TypeInfo.AlertMetadataBatchRequest.fields = {
+    errorPolicy: {
+        enumType: TypeInfo.AlertMetadataErrorPolicy
     }
 };
 
@@ -1463,6 +2767,15 @@ TypeInfo.AlertMetadataChange.fields = {
 };
 
 TypeInfo.AlertStateUpdate.fields = {
+    dismissedReason: {
+        enumType: TypeInfo.DismissalType
+    },
+    state: {
+        enumType: TypeInfo.State
+    }
+};
+
+TypeInfo.AlertStateUpdateForAlert.fields = {
     dismissedReason: {
         enumType: TypeInfo.DismissalType
     },
@@ -1511,6 +2824,75 @@ TypeInfo.AnalysisResult.fields = {
     }
 };
 
+TypeInfo.AssessmentDetail.fields = {
+    createdDate: {
+        isDate: true,
+    },
+    dimensions: {
+        isArray: true,
+        typeInfo: TypeInfo.AssessmentDimension
+    },
+    disposition: {
+        enumType: TypeInfo.AlertTriageDisposition
+    },
+    evaluatedAt: {
+        isDate: true,
+    },
+    kind: {
+        enumType: TypeInfo.AssessmentKind
+    },
+    urgency: {
+        enumType: TypeInfo.AlertTriageUrgency
+    }
+};
+
+TypeInfo.AssessmentDimension.fields = {
+    properties: {
+        isArray: true,
+        typeInfo: TypeInfo.AssessmentDimensionProperty
+    }
+};
+
+TypeInfo.AssessmentDimensionProperty.fields = {
+    observedUtc: {
+        isDate: true,
+    }
+};
+
+TypeInfo.AssessmentList.fields = {
+    assessments: {
+        isArray: true,
+        typeInfo: TypeInfo.AssessmentSummary
+    }
+};
+
+TypeInfo.AssessmentSummary.fields = {
+    evaluatedAt: {
+        isDate: true,
+    },
+    kind: {
+        enumType: TypeInfo.AssessmentKind
+    }
+};
+
+TypeInfo.AutofixCallbackRequest.fields = {
+    status: {
+        enumType: TypeInfo.AutofixCallbackStatus
+    }
+};
+
+TypeInfo.AutofixRequest.fields = {
+    createdDate: {
+        isDate: true,
+    },
+    failedReason: {
+        enumType: TypeInfo.AutofixRequestFailedReason
+    },
+    status: {
+        enumType: TypeInfo.AutofixRequestStatus
+    }
+};
+
 TypeInfo.Branch.fields = {
     deletedDate: {
         isDate: true,
@@ -1541,9 +2923,53 @@ TypeInfo.Dismissal.fields = {
     }
 };
 
+TypeInfo.DraftAlert.fields = {
+    alertType: {
+        enumType: TypeInfo.AlertType
+    },
+    confidence: {
+        enumType: TypeInfo.Confidence
+    },
+    dismissal: {
+        typeInfo: TypeInfo.Dismissal
+    },
+    firstSeenDate: {
+        isDate: true,
+    },
+    fixedDate: {
+        isDate: true,
+    },
+    introducedDate: {
+        isDate: true,
+    },
+    lastSeenDate: {
+        isDate: true,
+    },
+    logicalLocations: {
+        isArray: true,
+        typeInfo: TypeInfo.LogicalLocation
+    },
+    severity: {
+        enumType: TypeInfo.Severity
+    },
+    state: {
+        enumType: TypeInfo.State
+    },
+    validationFingerprints: {
+        isArray: true,
+        typeInfo: TypeInfo.ValidationFingerprint
+    },
+    validityDetails: {
+        typeInfo: TypeInfo.AlertValidityInfo
+    }
+};
+
 TypeInfo.License.fields = {
     state: {
         enumType: TypeInfo.LicenseState
+    },
+    type: {
+        enumType: TypeInfo.LicenseType
     }
 };
 
@@ -1594,6 +3020,9 @@ TypeInfo.SearchCriteria.fields = {
         isArray: true,
         enumType: TypeInfo.Confidence
     },
+    dependencyScope: {
+        enumType: TypeInfo.DependencyScope
+    },
     fromDate: {
         isDate: true,
     },
@@ -1614,6 +3043,28 @@ TypeInfo.SearchCriteria.fields = {
     validity: {
         isArray: true,
         enumType: TypeInfo.AlertValidityStatus
+    }
+};
+
+TypeInfo.TriageSignalAssessment.fields = {
+    disposition: {
+        enumType: TypeInfo.AlertTriageDisposition
+    },
+    evaluatedAt: {
+        isDate: true,
+    },
+    kind: {
+        enumType: TypeInfo.AssessmentKind
+    },
+    urgency: {
+        enumType: TypeInfo.AlertTriageUrgency
+    }
+};
+
+TypeInfo.TriageSignalSubmissionRequest.fields = {
+    assessments: {
+        isArray: true,
+        typeInfo: TypeInfo.TriageSignalAssessment
     }
 };
 

@@ -52,6 +52,7 @@ export interface ITestPlanApi extends basem.ClientApiBase {
     restoreDeletedTestPlan(restoreModel: TestPlanInterfaces.TestPlanAndSuiteRestoreModel, project: string, planId: number): Promise<void>;
     cloneTestPlan(cloneRequestBody: TestPlanInterfaces.CloneTestPlanParams, project: string, deepClone?: boolean): Promise<TestPlanInterfaces.CloneTestPlanOperationInformation>;
     getCloneInformation(project: string, cloneOperationId: number): Promise<TestPlanInterfaces.CloneTestPlanOperationInformation>;
+    createTestPlanWithTestCases(creationParams: TestPlanInterfaces.TestPlanWithTestCasesCreateParams, project: string): Promise<boolean>;
     getPoints(project: string, planId: number, suiteId: number, pointId: string, returnIdentityRef?: boolean, includePointDetails?: boolean): Promise<TestPlanInterfaces.TestPoint[]>;
     getPointsList(project: string, planId: number, suiteId: number, testPointIds?: string, testCaseId?: string, continuationToken?: string, returnIdentityRef?: boolean, includePointDetails?: boolean, isRecursive?: boolean): Promise<VSSInterfaces.PagedList<TestPlanInterfaces.TestPoint>>;
     updateTestPoints(testPointUpdateParams: TestPlanInterfaces.TestPointUpdateParams[], project: string, planId: number, suiteId: number, includePointDetails?: boolean, returnIdentityRef?: boolean): Promise<TestPlanInterfaces.TestPoint[]>;
@@ -106,10 +107,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestConfiguration,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -157,10 +160,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -201,10 +206,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestConfiguration,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -248,11 +255,16 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                 let ret = this.formatResponse(res.result,
                                               TestPlanInterfaces.TypeInfo.TestConfiguration,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -302,10 +314,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestConfiguration,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -366,10 +380,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -409,10 +425,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestPlan,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -453,10 +471,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -497,10 +517,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestPlan,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -553,11 +575,16 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                 let ret = this.formatResponse(res.result,
                                               TestPlanInterfaces.TypeInfo.TestPlan,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -600,10 +627,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestPlan,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -651,10 +680,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.SuiteEntry,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -697,10 +728,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.SuiteEntry,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -746,10 +779,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestSuite,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -792,10 +827,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestSuite,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -839,10 +876,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -893,10 +932,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestSuite,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -949,11 +990,16 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                 let ret = this.formatResponse(res.result,
                                               TestPlanInterfaces.TypeInfo.TestSuite,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -999,10 +1045,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestSuite,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1047,10 +1095,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestSuite,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1096,10 +1146,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestCase,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1156,10 +1208,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestCase,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1230,11 +1284,16 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                 let ret = this.formatResponse(res.result,
                                               TestPlanInterfaces.TypeInfo.TestCase,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1288,10 +1347,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1345,10 +1406,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1394,10 +1457,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestCase,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1435,10 +1500,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.CloneTestCaseOperationInformation,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1479,10 +1546,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.CloneTestCaseOperationInformation,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1518,6 +1587,7 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                 resolve((await this.http.post(url, JSON.stringify(exportTestCaseRequestBody), { "Accept": accept, "Content-Type": "application/json" })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1558,10 +1628,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1605,11 +1677,16 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                 let ret = this.formatResponse(res.result,
                                               TestPlanInterfaces.TypeInfo.TestPlan,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1652,10 +1729,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1702,10 +1781,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.CloneTestPlanOperationInformation,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1746,10 +1827,57 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.CloneTestPlanOperationInformation,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Create a test plan with test cases by queueing a job.
+     * 
+     * @param {TestPlanInterfaces.TestPlanWithTestCasesCreateParams} creationParams - Parameters for creating the test plan and test cases.
+     * @param {string} project - Project ID or project name
+     */
+    public async createTestPlanWithTestCases(
+        creationParams: TestPlanInterfaces.TestPlanWithTestCasesCreateParams,
+        project: string
+        ): Promise<boolean> {
+
+        return new Promise<boolean>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testplan",
+                    "e2a82336-c2f8-4bf4-a451-3342a4569440",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<boolean>;
+                res = await this.rest.create<boolean>(url, creationParams, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1809,10 +1937,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestPoint,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1877,11 +2007,16 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                 let ret = this.formatResponse(res.result,
                                               TestPlanInterfaces.TypeInfo.TestPoint,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1937,10 +2072,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestPoint,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1993,11 +2130,16 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                 let ret = this.formatResponse(res.result,
                                               TestPlanInterfaces.TypeInfo.TestSuite,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2047,11 +2189,16 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                 let ret = this.formatResponse(res.result,
                                               TestPlanInterfaces.TypeInfo.TestSuite,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2094,10 +2241,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2144,10 +2293,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.CloneTestSuiteOperationInformation,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2188,10 +2339,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.CloneTestSuiteOperationInformation,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2231,10 +2384,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestVariable,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2275,10 +2430,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2319,10 +2476,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestVariable,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2366,11 +2525,16 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                 let ret = this.formatResponse(res.result,
                                               TestPlanInterfaces.TypeInfo.TestVariable,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2413,10 +2577,12 @@ export class TestPlanApi extends basem.ClientApiBase implements ITestPlanApi {
                                               TestPlanInterfaces.TypeInfo.TestVariable,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

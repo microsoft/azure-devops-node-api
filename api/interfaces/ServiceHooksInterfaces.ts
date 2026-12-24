@@ -327,6 +327,10 @@ export interface NotificationDetails {
      */
     eventType?: string;
     /**
+     * Gets or sets the next delivery retry time for this notification
+     */
+    nextRetryTime?: Date;
+    /**
      * Gets or sets the time that this notification was finished processing (just before the request is sent to the consumer)
      */
     processedDate?: Date;
@@ -358,6 +362,10 @@ export interface NotificationDetails {
      * Gets or sets this notification detail's response.
      */
     response?: string;
+    /**
+     * Number of delivery retries attempted for this notification
+     */
+    retryCount?: number;
 }
 
 /**
@@ -405,7 +413,7 @@ export interface NotificationsQuery {
      */
     associatedSubscriptions?: Subscription[];
     /**
-     * If true, we will return all notification history for the query provided; otherwise, the summary is returned.
+     * If true or omitted, returns notification history for the query; if false, returns only the summary.
      */
     includeDetails?: boolean;
     /**
@@ -466,6 +474,10 @@ export enum NotificationStatus {
      * The consumer action has processed the notification. The request is in progress.
      */
     RequestInProgress = 30,
+    /**
+     * The notification failed and is queued for retry.
+     */
+    QueuedForRetry = 40,
     /**
      * The request completed
      */
@@ -637,6 +649,10 @@ export interface Subscription {
     eventType?: string;
     id?: string;
     lastProbationRetryDate?: Date;
+    /**
+     * Date of the last successful notification delivery attempt.
+     */
+    lastSuccessfulAttemptDate?: Date;
     modifiedBy?: VSSInterfaces.IdentityRef;
     modifiedDate?: Date;
     probationRetries?: number;
@@ -802,6 +818,7 @@ export var TypeInfo = {
             "queued": 10,
             "processing": 20,
             "requestInProgress": 30,
+            "queuedForRetry": 40,
             "completed": 100
         }
     },
@@ -903,6 +920,9 @@ TypeInfo.NotificationDetails.fields = {
     event: {
         typeInfo: TypeInfo.Event
     },
+    nextRetryTime: {
+        isDate: true,
+    },
     processedDate: {
         isDate: true,
     },
@@ -993,6 +1013,9 @@ TypeInfo.Subscription.fields = {
         isDate: true,
     },
     lastProbationRetryDate: {
+        isDate: true,
+    },
+    lastSuccessfulAttemptDate: {
         isDate: true,
     },
     modifiedDate: {

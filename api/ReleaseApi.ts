@@ -52,7 +52,6 @@ export interface IReleaseApi extends basem.ClientApiBase {
     createFavorites(favoriteItems: ReleaseInterfaces.FavoriteItem[], project: string, scope: string, identityId?: string): Promise<ReleaseInterfaces.FavoriteItem[]>;
     deleteFavorites(project: string, scope: string, identityId?: string, favoriteItemIds?: string): Promise<void>;
     getFavorites(project: string, scope: string, identityId?: string): Promise<ReleaseInterfaces.FavoriteItem[]>;
-    getFlightAssignments(flightName?: string): Promise<string[]>;
     createFolder(folder: ReleaseInterfaces.Folder, project: string, path?: string): Promise<ReleaseInterfaces.Folder>;
     deleteFolder(project: string, path: string): Promise<void>;
     getFolders(project: string, path?: string, queryOrder?: ReleaseInterfaces.FolderPathQueryOrder): Promise<ReleaseInterfaces.Folder[]>;
@@ -151,10 +150,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.AgentArtifactDefinition,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -219,11 +220,16 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                 let ret = this.formatResponse(res.result,
                                               ReleaseInterfaces.TypeInfo.ReleaseApproval,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -264,10 +270,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseApproval,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -315,10 +323,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseApproval,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -361,10 +371,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseApproval,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -402,10 +414,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseApproval,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -460,6 +474,7 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -517,6 +532,7 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -569,10 +585,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseTaskAttachment,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -625,10 +643,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseTaskAttachment,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -686,10 +706,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.AutoTriggerIssue,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -736,10 +758,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -791,10 +815,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.Change,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -840,10 +866,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -883,10 +911,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -937,10 +967,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -991,10 +1023,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1041,6 +1075,7 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1123,11 +1158,16 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                 let ret = this.formatResponse(res.result,
                                               ReleaseInterfaces.TypeInfo.ReleaseDefinition,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1170,10 +1210,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1220,10 +1262,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1309,11 +1353,16 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                 let ret = this.formatResponse(res.result,
                                               ReleaseInterfaces.TypeInfo.Deployment,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1351,10 +1400,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.Deployment,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1405,10 +1456,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseEnvironment,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1454,10 +1507,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseEnvironment,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1497,10 +1552,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseDefinitionEnvironmentTemplate,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1548,10 +1605,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1599,10 +1658,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseDefinitionEnvironmentTemplate,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1647,10 +1708,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseDefinitionEnvironmentTemplate,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1698,10 +1761,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseDefinitionEnvironmentTemplate,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1749,10 +1814,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1801,10 +1868,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1850,53 +1919,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
-                reject(err);
-            }
-        });
-    }
-
-    /**
-     * @param {string} flightName
-     */
-    public async getFlightAssignments(
-        flightName?: string
-        ): Promise<string[]> {
-
-        return new Promise<string[]>(async (resolve, reject) => {
-            let routeValues: any = {
-            };
-
-            let queryValues: any = {
-                flightName: flightName,
-            };
-            
-            try {
-                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.1",
-                    "Release",
-                    "409d301f-3046-46f3-beb9-4357fbce0a8c",
-                    routeValues,
-                    queryValues);
-
-                let url: string = verData.requestUrl!;
-                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
-                                                                                verData.apiVersion);
-
-                let res: restm.IRestResponse<string[]>;
-                res = await this.rest.get<string[]>(url, options);
-
-                let ret = this.formatResponse(res.result,
-                                              null,
-                                              true);
-
-                resolve(ret);
-                
-            }
-            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1939,10 +1967,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.Folder,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1983,10 +2013,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2034,10 +2066,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.Folder,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2080,10 +2114,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.Folder,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2126,10 +2162,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseGates,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2168,10 +2206,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseRevision,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2209,10 +2249,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2258,10 +2300,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.AutoTriggerIssue,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2307,6 +2351,7 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2343,6 +2388,7 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2392,6 +2438,7 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2450,6 +2497,7 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2505,6 +2553,7 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2548,10 +2597,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ManualIntervention,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2592,10 +2643,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ManualIntervention,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2641,10 +2694,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ManualIntervention,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2687,10 +2742,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2725,10 +2782,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2765,10 +2824,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2806,10 +2867,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2849,10 +2912,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2901,10 +2966,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2915,11 +2982,11 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
      * 
      * @param {string} project - Project ID or project name
      * @param {number} definitionId - Releases from this release definition Id.
-     * @param {number} definitionEnvironmentId
+     * @param {number} definitionEnvironmentId - Id of the definition environment. Required when using environmentStatusFilter.
      * @param {string} searchText - Releases with names containing searchText.
      * @param {string} createdBy - Releases created by this user.
      * @param {ReleaseInterfaces.ReleaseStatus} statusFilter - Releases that have this status.
-     * @param {number} environmentStatusFilter
+     * @param {number} environmentStatusFilter - Filters releases by environment status. Must be used with definitionEnvironmentId. Values: Undefined (0), NotStarted (1), InProgress (2), Succeeded (4), Canceled (8), Rejected (16), Queued (32), Scheduled (64), PartiallySucceeded (128). These are [Flags] values and can be combined (e.g. 4|16 = 20 for Succeeded or Rejected). Cannot be used with sourceBranchFilter.
      * @param {Date} minCreatedTime - Releases that were created after this time.
      * @param {Date} maxCreatedTime - Releases that were created before this time.
      * @param {ReleaseInterfaces.ReleaseQueryOrder} queryOrder - Gets the results in the defined order of created date for releases. Default is descending.
@@ -3009,10 +3076,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.Release,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3052,10 +3121,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.Release,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3103,10 +3174,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3166,10 +3239,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.Release,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3229,10 +3304,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseDefinitionSummary,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3279,6 +3356,7 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3329,10 +3407,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3375,10 +3455,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.Release,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3421,10 +3503,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.Release,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3462,10 +3546,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3505,10 +3591,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3548,6 +3636,7 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3588,10 +3677,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseDefinitionRevision,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3630,10 +3721,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.SummaryMailSection,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3674,10 +3767,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3716,10 +3811,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3763,10 +3860,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3809,10 +3908,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3856,10 +3957,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3900,10 +4003,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3947,10 +4052,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3993,10 +4100,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4040,10 +4149,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4084,10 +4195,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4123,10 +4236,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4171,10 +4286,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseTask,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4222,10 +4339,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseTask,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4274,10 +4393,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ReleaseTask,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4313,10 +4434,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ArtifactTypeDefinition,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4362,10 +4485,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ArtifactVersionQueryResult,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4403,10 +4528,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               ReleaseInterfaces.TypeInfo.ArtifactVersionQueryResult,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4458,10 +4585,12 @@ export class ReleaseApi extends basem.ClientApiBase implements IReleaseApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

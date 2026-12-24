@@ -77,10 +77,12 @@ export class LocationsApi extends basem.ClientApiBase implements ILocationsApi {
                                               LocationsInterfaces.TypeInfo.ConnectionData,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -129,10 +131,12 @@ export class LocationsApi extends basem.ClientApiBase implements ILocationsApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -181,10 +185,12 @@ export class LocationsApi extends basem.ClientApiBase implements ILocationsApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -236,10 +242,12 @@ export class LocationsApi extends basem.ClientApiBase implements ILocationsApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -282,10 +290,12 @@ export class LocationsApi extends basem.ClientApiBase implements ILocationsApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -328,10 +338,12 @@ export class LocationsApi extends basem.ClientApiBase implements ILocationsApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -370,10 +382,12 @@ export class LocationsApi extends basem.ClientApiBase implements ILocationsApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -424,10 +438,12 @@ export class LocationsApi extends basem.ClientApiBase implements ILocationsApi {
                                               LocationsInterfaces.TypeInfo.ServiceDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -463,10 +479,12 @@ export class LocationsApi extends basem.ClientApiBase implements ILocationsApi {
                                               LocationsInterfaces.TypeInfo.ServiceDefinition,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -501,10 +519,12 @@ export class LocationsApi extends basem.ClientApiBase implements ILocationsApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

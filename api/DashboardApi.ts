@@ -82,10 +82,12 @@ export class DashboardApi extends basem.ClientApiBase implements IDashboardApi {
                                               DashboardInterfaces.TypeInfo.Dashboard,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -134,10 +136,12 @@ export class DashboardApi extends basem.ClientApiBase implements IDashboardApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -186,10 +190,12 @@ export class DashboardApi extends basem.ClientApiBase implements IDashboardApi {
                                               DashboardInterfaces.TypeInfo.Dashboard,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -235,10 +241,12 @@ export class DashboardApi extends basem.ClientApiBase implements IDashboardApi {
                                               DashboardInterfaces.TypeInfo.Dashboard,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -289,10 +297,12 @@ export class DashboardApi extends basem.ClientApiBase implements IDashboardApi {
                                               DashboardInterfaces.TypeInfo.Dashboard,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -340,10 +350,12 @@ export class DashboardApi extends basem.ClientApiBase implements IDashboardApi {
                                               DashboardInterfaces.TypeInfo.DashboardGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -394,10 +406,12 @@ export class DashboardApi extends basem.ClientApiBase implements IDashboardApi {
                                               DashboardInterfaces.TypeInfo.Widget,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -449,10 +463,12 @@ export class DashboardApi extends basem.ClientApiBase implements IDashboardApi {
                                               DashboardInterfaces.TypeInfo.Dashboard,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -504,10 +520,12 @@ export class DashboardApi extends basem.ClientApiBase implements IDashboardApi {
                                               DashboardInterfaces.TypeInfo.Widget,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -561,10 +579,12 @@ export class DashboardApi extends basem.ClientApiBase implements IDashboardApi {
                                               DashboardInterfaces.TypeInfo.Widget,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -618,10 +638,12 @@ export class DashboardApi extends basem.ClientApiBase implements IDashboardApi {
                                               DashboardInterfaces.TypeInfo.Widget,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -662,10 +684,12 @@ export class DashboardApi extends basem.ClientApiBase implements IDashboardApi {
                                               DashboardInterfaces.TypeInfo.WidgetMetadataResponse,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -713,10 +737,12 @@ export class DashboardApi extends basem.ClientApiBase implements IDashboardApi {
                                               DashboardInterfaces.TypeInfo.WidgetTypesResponse,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

@@ -35,6 +35,8 @@ export interface IGalleryApi extends compatBase.GalleryCompatHttpClientBase {
     getRootCategories(product: string, lcid?: number, source?: string, productVersion?: string, skus?: string, subSkus?: string): Promise<GalleryInterfaces.ProductCategoriesResult>;
     getCertificate(publisherName: string, extensionName: string, version?: string): Promise<NodeJS.ReadableStream>;
     createSupportRequest(customerSupportRequest: GalleryInterfaces.CustomerSupportRequest): Promise<void>;
+    removeExtensionDeprecation(publisherName: string, extensionName: string): Promise<void>;
+    setExtensionDeprecation(request: GalleryInterfaces.SetExtensionDeprecationRequest, publisherName: string, extensionName: string): Promise<GalleryInterfaces.PublishedExtension>;
     createDraftForEditExtension(publisherName: string, extensionName: string): Promise<GalleryInterfaces.ExtensionDraft>;
     performEditExtensionDraftOperation(draftPatch: GalleryInterfaces.ExtensionDraftPatch, publisherName: string, extensionName: string, draftId: string): Promise<GalleryInterfaces.ExtensionDraft>;
     updatePayloadInDraftForEditExtension(customHeaders: any, contentStream: NodeJS.ReadableStream, publisherName: string, extensionName: string, draftId: string, fileName?: String): Promise<GalleryInterfaces.ExtensionDraft>;
@@ -60,6 +62,10 @@ export interface IGalleryApi extends compatBase.GalleryCompatHttpClientBase {
     shareExtensionWithHost(publisherName: string, extensionName: string, hostType: string, hostName: string): Promise<void>;
     unshareExtensionWithHost(publisherName: string, extensionName: string, hostType: string, hostName: string): Promise<void>;
     extensionValidator(azureRestApiRequestModel: GalleryInterfaces.AzureRestApiRequestModel): Promise<void>;
+    activatePolicy(publisherName: string, policyId: number): Promise<GalleryInterfaces.FederatedCredentialPolicy>;
+    deletePolicy(publisherName: string, policyId: number): Promise<void>;
+    addPolicy(policy: GalleryInterfaces.FederatedCredentialPolicy, publisherName: string): Promise<GalleryInterfaces.FederatedCredentialPolicy>;
+    listPolicies(publisherName: string): Promise<GalleryInterfaces.FederatedCredentialPolicy[]>;
     sendNotifications(notificationData: GalleryInterfaces.NotificationsData): Promise<void>;
     getPackage(customHeaders: any, publisherName: string, extensionName: string, version: string, accountToken?: string, acceptDefault?: boolean, accountTokenHeader?: String): Promise<NodeJS.ReadableStream>;
     getAssetWithToken(customHeaders: any, publisherName: string, extensionName: string, version: string, assetType: string, assetToken?: string, accountToken?: string, acceptDefault?: boolean, accountTokenHeader?: String): Promise<NodeJS.ReadableStream>;
@@ -102,6 +108,7 @@ export interface IGalleryApi extends compatBase.GalleryCompatHttpClientBase {
     getVerificationLog(publisherName: string, extensionName: string, version: string, targetPlatform?: string): Promise<NodeJS.ReadableStream>;
     getVSCodeExtensionLatestVersion(publisherName: string, extensionName: string): Promise<GalleryInterfaces.PublishedExtension>;
     updateVSCodeWebExtensionStatistics(itemName: string, version: string, statType: GalleryInterfaces.VSCodeWebExtensionStatisicsType): Promise<void>;
+    queryExtensionByVsixId(vsixId: string, arch?: string, versionRange?: string, sku?: string): Promise<GalleryInterfaces.ExtensionQueryResult>;
 }
 
 export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implements IGalleryApi {
@@ -144,10 +151,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -186,10 +195,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -231,10 +242,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -276,10 +289,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -331,10 +346,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.AcquisitionOptions,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -369,10 +386,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.ExtensionAcquisitionRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -429,6 +448,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -482,6 +502,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -535,6 +556,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -580,10 +602,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -619,10 +643,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -662,10 +688,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -711,10 +739,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -775,10 +805,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -833,10 +865,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -874,6 +908,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -908,10 +943,102 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * @param {string} publisherName
+     * @param {string} extensionName
+     */
+    public async removeExtensionDeprecation(
+        publisherName: string,
+        extensionName: string
+        ): Promise<void> {
+
+        return new Promise<void>(async (resolve, reject) => {
+            let routeValues: any = {
+                publisherName: publisherName,
+                extensionName: extensionName
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "gallery",
+                    "7e9f2a3b-1c4d-4e6f-8a0b-2d5c7e9f1a3c",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<void>;
+                res = await this.rest.del<void>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * @param {GalleryInterfaces.SetExtensionDeprecationRequest} request
+     * @param {string} publisherName
+     * @param {string} extensionName
+     */
+    public async setExtensionDeprecation(
+        request: GalleryInterfaces.SetExtensionDeprecationRequest,
+        publisherName: string,
+        extensionName: string
+        ): Promise<GalleryInterfaces.PublishedExtension> {
+
+        return new Promise<GalleryInterfaces.PublishedExtension>(async (resolve, reject) => {
+            let routeValues: any = {
+                publisherName: publisherName,
+                extensionName: extensionName
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "gallery",
+                    "7e9f2a3b-1c4d-4e6f-8a0b-2d5c7e9f1a3c",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<GalleryInterfaces.PublishedExtension>;
+                res = await this.rest.replace<GalleryInterfaces.PublishedExtension>(url, request, options);
+
+                let ret = this.formatResponse(res.result,
+                                              GalleryInterfaces.TypeInfo.PublishedExtension,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -950,10 +1077,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.ExtensionDraft,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -997,10 +1126,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.ExtensionDraft,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1056,6 +1187,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1111,6 +1243,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1163,6 +1296,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1203,10 +1337,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.ExtensionDraft,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1259,6 +1395,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1311,6 +1448,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1358,6 +1496,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1395,6 +1534,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1451,10 +1591,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.ExtensionEvents,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1491,10 +1633,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1543,10 +1687,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.ExtensionQueryResult,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1600,6 +1746,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1642,10 +1789,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1691,10 +1840,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.PublishedExtension,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1737,10 +1888,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.PublishedExtension,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1797,6 +1950,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1842,10 +1996,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1904,10 +2060,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.PublishedExtension,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1972,6 +2130,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2020,10 +2179,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.PublishedExtension,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2068,10 +2229,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2116,10 +2279,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2156,10 +2321,184 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * @param {string} publisherName
+     * @param {number} policyId
+     */
+    public async activatePolicy(
+        publisherName: string,
+        policyId: number
+        ): Promise<GalleryInterfaces.FederatedCredentialPolicy> {
+
+        return new Promise<GalleryInterfaces.FederatedCredentialPolicy>(async (resolve, reject) => {
+            let routeValues: any = {
+                publisherName: publisherName,
+                policyId: policyId
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "gallery",
+                    "95c2a2c7-31f0-4f9d-b6f8-9c1f1ec3c2e5",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<GalleryInterfaces.FederatedCredentialPolicy>;
+                res = await this.rest.create<GalleryInterfaces.FederatedCredentialPolicy>(url, null, options);
+
+                let ret = this.formatResponse(res.result,
+                                              GalleryInterfaces.TypeInfo.FederatedCredentialPolicy,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * @param {string} publisherName
+     * @param {number} policyId
+     */
+    public async deletePolicy(
+        publisherName: string,
+        policyId: number
+        ): Promise<void> {
+
+        return new Promise<void>(async (resolve, reject) => {
+            let routeValues: any = {
+                publisherName: publisherName,
+                policyId: policyId
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "gallery",
+                    "f6692886-d5bc-4f92-9c17-d04883cf483b",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<void>;
+                res = await this.rest.del<void>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * @param {GalleryInterfaces.FederatedCredentialPolicy} policy
+     * @param {string} publisherName
+     */
+    public async addPolicy(
+        policy: GalleryInterfaces.FederatedCredentialPolicy,
+        publisherName: string
+        ): Promise<GalleryInterfaces.FederatedCredentialPolicy> {
+
+        return new Promise<GalleryInterfaces.FederatedCredentialPolicy>(async (resolve, reject) => {
+            let routeValues: any = {
+                publisherName: publisherName
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "gallery",
+                    "c92065fe-74a8-4ebc-9968-292d1a293b60",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<GalleryInterfaces.FederatedCredentialPolicy>;
+                res = await this.rest.create<GalleryInterfaces.FederatedCredentialPolicy>(url, policy, options);
+
+                let ret = this.formatResponse(res.result,
+                                              GalleryInterfaces.TypeInfo.FederatedCredentialPolicy,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * @param {string} publisherName
+     */
+    public async listPolicies(
+        publisherName: string
+        ): Promise<GalleryInterfaces.FederatedCredentialPolicy[]> {
+
+        return new Promise<GalleryInterfaces.FederatedCredentialPolicy[]>(async (resolve, reject) => {
+            let routeValues: any = {
+                publisherName: publisherName
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "gallery",
+                    "c92065fe-74a8-4ebc-9968-292d1a293b60",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<GalleryInterfaces.FederatedCredentialPolicy[]>;
+                res = await this.rest.get<GalleryInterfaces.FederatedCredentialPolicy[]>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              GalleryInterfaces.TypeInfo.FederatedCredentialPolicy,
+                                              true);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2196,10 +2535,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2255,6 +2596,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2314,6 +2656,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2358,10 +2701,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2402,6 +2747,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2460,6 +2806,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2495,10 +2842,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2534,10 +2883,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2572,10 +2923,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.PublisherQueryResult,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2610,10 +2963,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.Publisher,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2649,10 +3004,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2695,10 +3052,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.Publisher,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2736,10 +3095,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.Publisher,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2786,10 +3147,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.PublisherRoleAssignment,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2852,6 +3215,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2887,10 +3251,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.Publisher,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2944,10 +3310,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.QuestionsResult,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2993,10 +3361,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.Concern,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3039,10 +3409,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.Question,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3086,10 +3458,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3135,10 +3509,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.Question,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3184,10 +3560,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.Response,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3234,10 +3612,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3286,10 +3666,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.Response,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3343,10 +3725,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3403,10 +3787,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.ReviewsResult,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3457,10 +3843,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3503,10 +3891,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.Review,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3550,10 +3940,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3599,10 +3991,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.ReviewPatch,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3637,10 +4031,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3681,10 +4077,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3724,10 +4122,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3770,10 +4170,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3809,10 +4211,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3853,10 +4257,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3908,10 +4314,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.ExtensionDailyStats,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3955,10 +4363,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.ExtensionDailyStats,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4015,10 +4425,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4063,6 +4475,7 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4103,10 +4516,12 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               GalleryInterfaces.TypeInfo.PublishedExtension,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4148,10 +4563,68 @@ export class GalleryApi extends compatBase.GalleryCompatHttpClientBase implement
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Query a single VS extension by its VSIX ID, with optional filtering by architecture, version range, and SKU.
+     * 
+     * @param {string} vsixId - The VSIX ID of the extension to query.
+     * @param {string} arch - Architecture filter (e.g., "amd64", "arm64", "x86").
+     * @param {string} versionRange - Installation target version range formatted as "{min}-{max}". Either bound may be omitted (e.g., "17.0-" or "-18.4").
+     * @param {string} sku - VS SKU filter (e.g., "VisualStudio"). Defaults to broad match.
+     */
+    public async queryExtensionByVsixId(
+        vsixId: string,
+        arch?: string,
+        versionRange?: string,
+        sku?: string
+        ): Promise<GalleryInterfaces.ExtensionQueryResult> {
+
+        return new Promise<GalleryInterfaces.ExtensionQueryResult>(async (resolve, reject) => {
+            let routeValues: any = {
+                vsixId: vsixId
+            };
+
+            let queryValues: any = {
+                arch: arch,
+                versionRange: versionRange,
+                sku: sku,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "gallery",
+                    "c4b4b6f1-8a6b-5f2c-ac6e-4b7f2a3d5e9f",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<GalleryInterfaces.ExtensionQueryResult>;
+                res = await this.rest.get<GalleryInterfaces.ExtensionQueryResult>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              GalleryInterfaces.TypeInfo.ExtensionQueryResult,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

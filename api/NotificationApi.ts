@@ -78,10 +78,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -132,10 +134,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.INotificationDiagnosticLog,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -173,10 +177,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.SubscriptionDiagnostics,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -216,10 +222,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.SubscriptionDiagnostics,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -256,10 +264,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               VSSInterfaces.TypeInfo.VssNotificationEvent,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -296,10 +306,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -337,10 +349,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationEventField,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -378,10 +392,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationEventType,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -423,10 +439,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationEventType,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -462,10 +480,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationReason,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -505,10 +525,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationReason,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -541,10 +563,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationAdminSettings,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -579,10 +603,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationAdminSettings,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -620,10 +646,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationSubscriber,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -663,10 +691,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationSubscriber,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -703,10 +733,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationSubscription,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -743,10 +775,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationSubscription,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -784,10 +818,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -832,10 +868,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationSubscription,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -883,10 +921,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationSubscription,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -926,10 +966,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationSubscription,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -964,10 +1006,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               NotificationInterfaces.TypeInfo.NotificationSubscriptionTemplate,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1004,10 +1048,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               VSSInterfaces.TypeInfo.VssNotificationEvent,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1050,10 +1096,12 @@ export class NotificationApi extends basem.ClientApiBase implements INotificatio
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

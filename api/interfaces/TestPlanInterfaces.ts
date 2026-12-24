@@ -215,6 +215,10 @@ export interface CustomTestCaseResultData {
      */
     area: TFS_TestManagement_Contracts.ShallowReference;
     /**
+     * Reference to bugs linked to test result.
+     */
+    associatedBugs?: TFS_TestManagement_Contracts.ShallowReference[];
+    /**
      * Fully qualified name of test executed.
      */
     automatedTestName?: string;
@@ -289,17 +293,25 @@ export interface CustomTestCaseResultData {
 }
 
 /**
- * This data model is used in AllTestRunsViewDataProvider and provides Test Run Data
+ * This data model is used in TestRunsListDataProvider and provides Test Run Data
  */
 export interface CustomTestRunData {
     /**
-     * Build Number.
+     * Build Id.
      */
-    buildNumber?: string;
+    buildId?: number;
+    /**
+     * Build Name.
+     */
+    buildName?: string;
     /**
      * Completed date time of the run.
      */
-    completedDate: string;
+    completedDate?: Date;
+    /**
+     * Created date time of the run.
+     */
+    createdDate: Date;
     /**
      * Duration of the run execution in milliseconds
      */
@@ -313,17 +325,37 @@ export interface CustomTestRunData {
      */
     id: number;
     /**
+     * Last updated date time of the run.
+     */
+    lastUpdatedDate?: Date;
+    /**
      * Name of the Test run.
      */
     name: string;
+    /**
+     * Owner of the Test run.
+     */
+    owner?: VSSInterfaces.IdentityRef;
     /**
      * Pass rate of the run
      */
     passRate: string;
     /**
-     * Start date time of the run.
+     * Pipeline run Id where test run is executed. It can either be a build or a release.
      */
-    startedDate: string;
+    pipelineRunId?: string;
+    /**
+     * Pipeline run name where test run is executed. It can either be a build or a release.
+     */
+    pipelineRunName?: string;
+    /**
+     * Release Id where test run is executed.
+     */
+    releaseId?: number;
+    /**
+     * Release Name where test run is executed.
+     */
+    releaseUri?: string;
     /**
      * The state of the run. Type TestRunState Valid states - Unspecified ,NotStarted, InProgress, Completed, Waiting, Aborted, NeedsInvestigation
      */
@@ -643,6 +675,40 @@ export enum ResultState {
 }
 
 /**
+ * This data model is used in SkinnyTestCaseResultDataProvider and provides the skinny TestCaseResultsData for a Test run
+ */
+export interface SkinnyTestCaseResultData {
+    /**
+     * Container to which test belongs.
+     */
+    automatedTestStorage?: string;
+    /**
+     * Reference to test configuration. Type ShallowReference.
+     */
+    configuration: TFS_TestManagement_Contracts.ShallowReference;
+    /**
+     * ID of a test result.
+     */
+    id: number;
+    /**
+     * Test outcome of test result. Valid values = (Unspecified, None, Passed, Failed, Inconclusive, Timeout, Aborted, Blocked, NotExecuted, Warning, Error, NotApplicable, Paused, InProgress, NotImpacted)
+     */
+    outcome: string;
+    /**
+     * Owner of the test case result.
+     */
+    owner?: VSSInterfaces.IdentityRef;
+    /**
+     * Priority of the test case result.
+     */
+    priority?: number;
+    /**
+     * Reference to the test executed.
+     */
+    testCase: TFS_TestManagement_Contracts.ShallowReference;
+}
+
+/**
  * Source Test Plan information for Test Plan clone operation
  */
 export interface SourceTestPlanInfo {
@@ -817,6 +883,62 @@ export interface TestCaseAssociatedResultExtended extends TestCaseAssociatedResu
     buildPipeline?: TFS_TestManagement_Contracts.ShallowReference;
     iterationPath?: string;
     owner?: VSSInterfaces.IdentityRef;
+}
+
+/**
+ * Data for a test case.
+ */
+export interface TestCaseData {
+    /**
+     * Steps for the test case.
+     */
+    steps?: string;
+    /**
+     * Title of the test case.
+     */
+    title: string;
+}
+
+/**
+ * This data model is used in TestCaseLatestOutcomeDataProvider and provides latest outcome data for test case
+ */
+export interface TestCaseLatestOutcomeData {
+    /**
+     * Date when the test result was completed.
+     */
+    completedDate: Date;
+    /**
+     * Reference to test configuration.
+     */
+    configurationId: number;
+    /**
+     * Date when the test result was last updated.
+     */
+    lastUpdatedDate: Date;
+    /**
+     * Outcome of the test case. Valid values = (Unspecified, None, Passed, Failed, Inconclusive, Timeout, Aborted, Blocked, NotExecuted, Warning, Error, NotApplicable, Paused, InProgress, NotImpacted)
+     */
+    outcome: string;
+    /**
+     * Test Point ID whose outcome is represented by this object.
+     */
+    pointId?: number;
+    /**
+     * Test Case ID whose outcome is represented by this object.
+     */
+    testCaseId: number;
+    /**
+     * Reference ID of test used by test result.
+     */
+    testCaseReferenceId?: number;
+    /**
+     * Test Result ID whose outcome is represented by this object.
+     */
+    testResultId?: number;
+    /**
+     * Test Run ID whose outcome is represented by this object.
+     */
+    testRunId?: number;
 }
 
 /**
@@ -1007,6 +1129,10 @@ export interface TestPlanAndSuiteRestoreModel {
  */
 export interface TestPlanCreateParams {
     /**
+     * Actual Test Result Settings for the test plan.
+     */
+    actualTestResultSettings?: TFS_TestManagement_Contracts.ActualTestResultSettings;
+    /**
      * Area of the test plan.
      */
     areaPath?: string;
@@ -1177,6 +1303,32 @@ export interface TestPlanUpdateParams extends TestPlanCreateParams {
      * Revision of the test plan.
      */
     revision?: number;
+}
+
+/**
+ * Parameters for creating a test plan with test cases.
+ */
+export interface TestPlanWithTestCasesCreateParams {
+    /**
+     * Area path for the test plan.
+     */
+    areaPath?: string;
+    /**
+     * Feature work item ID associated with the test plan.
+     */
+    featureWorkItemId?: number;
+    /**
+     * List of test case data.
+     */
+    testCaseData?: TestCaseData[];
+    /**
+     * Description of the test plan.
+     */
+    testPlanDescription?: string;
+    /**
+     * Name of the test plan.
+     */
+    testPlanName: string;
 }
 
 /**
@@ -1558,6 +1710,8 @@ export var TypeInfo = {
     },
     CloneTestSuiteOperationInformation: <any>{
     },
+    CustomTestRunData: <any>{
+    },
     DestinationTestPlanCloneParams: <any>{
     },
     ExcludeFlags: {
@@ -1668,6 +1822,8 @@ export var TypeInfo = {
     TestCaseAssociatedResult: <any>{
     },
     TestCaseAssociatedResultExtended: <any>{
+    },
+    TestCaseLatestOutcomeData: <any>{
     },
     TestCaseResultsData: <any>{
     },
@@ -1814,6 +1970,18 @@ TypeInfo.CloneTestSuiteOperationInformation.fields = {
     }
 };
 
+TypeInfo.CustomTestRunData.fields = {
+    completedDate: {
+        isDate: true,
+    },
+    createdDate: {
+        isDate: true,
+    },
+    lastUpdatedDate: {
+        isDate: true,
+    }
+};
+
 TypeInfo.DestinationTestPlanCloneParams.fields = {
     endDate: {
         isDate: true,
@@ -1890,6 +2058,15 @@ TypeInfo.TestCaseAssociatedResultExtended.fields = {
     },
     outcome: {
         enumType: TypeInfo.UserFriendlyTestOutcome
+    }
+};
+
+TypeInfo.TestCaseLatestOutcomeData.fields = {
+    completedDate: {
+        isDate: true,
+    },
+    lastUpdatedDate: {
+        isDate: true,
     }
 };
 

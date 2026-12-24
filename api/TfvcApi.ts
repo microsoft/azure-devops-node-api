@@ -99,10 +99,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcBranch,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -156,10 +158,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcBranch,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -213,10 +217,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcBranchRef,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -263,11 +269,16 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                 let ret = this.formatResponse(res.result,
                                               TfvcInterfaces.TypeInfo.TfvcChange,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -307,10 +318,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcChangesetRef,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -382,10 +395,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcChangeset,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -442,10 +457,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcChangesetRef,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -482,10 +499,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcChangesetRef,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -523,10 +542,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -566,10 +587,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcItem,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -605,6 +628,7 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                 resolve((await this.http.post(url, JSON.stringify(itemRequestData), { "Accept": accept, "Content-Type": "application/json" })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -670,10 +694,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcItem,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -735,6 +761,7 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -788,10 +815,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcItem,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -853,6 +882,7 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -914,6 +944,7 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -961,10 +992,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcItem,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1015,10 +1048,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcLabel,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1072,10 +1107,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcLabelRef,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1126,10 +1163,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcChange,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1177,10 +1216,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcShelveset,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1228,10 +1269,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               TfvcInterfaces.TypeInfo.TfvcShelvesetRef,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1276,10 +1319,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1324,10 +1369,12 @@ export class TfvcApi extends basem.ClientApiBase implements ITfvcApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

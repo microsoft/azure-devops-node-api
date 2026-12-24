@@ -30,6 +30,7 @@ export interface IWikiApi extends basem.ClientApiBase {
     getComment(project: string, wikiIdentifier: string, pageId: number, id: number, excludeDeleted?: boolean, expand?: Comments_Contracts.CommentExpandOptions): Promise<Comments_Contracts.Comment>;
     listComments(project: string, wikiIdentifier: string, pageId: number, top?: number, continuationToken?: string, excludeDeleted?: boolean, expand?: Comments_Contracts.CommentExpandOptions, order?: Comments_Contracts.CommentSortOrder, parentId?: number): Promise<Comments_Contracts.CommentList>;
     updateComment(comment: Comments_Contracts.CommentUpdateParameters, project: string, wikiIdentifier: string, pageId: number, id: number): Promise<Comments_Contracts.Comment>;
+    getPagePaths(project: string, wikiIdentifier: string, versionDescriptor?: GitInterfaces.GitVersionDescriptor): Promise<WikiInterfaces.WikiPageRef[]>;
     getPageText(project: string, wikiIdentifier: string, path?: string, recursionLevel?: GitInterfaces.VersionControlRecursionType, versionDescriptor?: GitInterfaces.GitVersionDescriptor, includeContent?: boolean): Promise<NodeJS.ReadableStream>;
     getPageZip(project: string, wikiIdentifier: string, path?: string, recursionLevel?: GitInterfaces.VersionControlRecursionType, versionDescriptor?: GitInterfaces.GitVersionDescriptor, includeContent?: boolean): Promise<NodeJS.ReadableStream>;
     getPageByIdText(project: string, wikiIdentifier: string, id: number, recursionLevel?: GitInterfaces.VersionControlRecursionType, includeContent?: boolean): Promise<NodeJS.ReadableStream>;
@@ -100,6 +101,7 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -142,6 +144,7 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -191,10 +194,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               Comments_Contracts.TypeInfo.CommentReaction,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -244,10 +249,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               Comments_Contracts.TypeInfo.CommentReaction,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -307,10 +314,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -356,10 +365,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               Comments_Contracts.TypeInfo.Comment,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -406,10 +417,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -466,10 +479,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               Comments_Contracts.TypeInfo.Comment,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -535,10 +550,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               Comments_Contracts.TypeInfo.CommentList,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -587,10 +604,65 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               Comments_Contracts.TypeInfo.Comment,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Gets the list of page paths for all pages in the specified wiki version.
+     * 
+     * @param {string} project - Project ID or project name
+     * @param {string} wikiIdentifier - Wiki ID or wiki name.
+     * @param {GitInterfaces.GitVersionDescriptor} versionDescriptor - GitVersionDescriptor for the wiki branch. Defaults to the default branch for ProjectWiki. Required for CodeWiki.
+     */
+    public async getPagePaths(
+        project: string,
+        wikiIdentifier: string,
+        versionDescriptor?: GitInterfaces.GitVersionDescriptor
+        ): Promise<WikiInterfaces.WikiPageRef[]> {
+
+        return new Promise<WikiInterfaces.WikiPageRef[]>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                wikiIdentifier: wikiIdentifier
+            };
+
+            let queryValues: any = {
+                versionDescriptor: versionDescriptor,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "wiki",
+                    "a81d4e5c-b29b-4dce-aff8-3bdb6cb46bc7",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<WikiInterfaces.WikiPageRef[]>;
+                res = await this.rest.get<WikiInterfaces.WikiPageRef[]>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              true);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -643,6 +715,7 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -695,6 +768,7 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -744,6 +818,7 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -793,6 +868,7 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -841,11 +917,16 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                 let ret = this.formatResponse(res.result,
                                               WikiInterfaces.TypeInfo.WikiPageDetail,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -896,10 +977,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               WikiInterfaces.TypeInfo.WikiPageDetail,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -959,10 +1042,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               WikiInterfaces.TypeInfo.WikiPageViewStats,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1002,10 +1087,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               WikiInterfaces.TypeInfo.WikiV2,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1046,10 +1133,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               WikiInterfaces.TypeInfo.WikiV2,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1087,10 +1176,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               WikiInterfaces.TypeInfo.WikiV2,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1131,10 +1222,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               WikiInterfaces.TypeInfo.WikiV2,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1177,10 +1270,12 @@ export class WikiApi extends basem.ClientApiBase implements IWikiApi {
                                               WikiInterfaces.TypeInfo.WikiV2,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

@@ -20,6 +20,8 @@ import TfsCoreInterfaces = require("./interfaces/CoreInterfaces");
 import VSSInterfaces = require("./interfaces/common/VSSInterfaces");
 
 export interface IGitApi extends basem.ClientApiBase {
+    initializeConsolidationIdentity(projectId?: string): Promise<void>;
+    initializeAutofixIdentity(projectId?: string, repositoryId?: string): Promise<void>;
     deleteEnablementStatus(allProjects: boolean, includeBillableCommitters?: boolean, projectIds?: string[]): Promise<void>;
     getEnablementStatus(projectIds?: string[], billingDate?: Date, skip?: number, take?: number): Promise<GitInterfaces.AdvSecEnablementStatus[]>;
     getEnableOnCreateHost(enableOnCreateHost: boolean): Promise<boolean>;
@@ -31,6 +33,7 @@ export interface IGitApi extends basem.ClientApiBase {
     getEstimatedBillablePushersProject(project: string): Promise<GitInterfaces.BillablePusher[]>;
     getEstimatedBillableCommittersRepo(project: string, repositoryId: string): Promise<GitInterfaces.BillableCommitter[]>;
     getPermission(projectName?: string, repositoryId?: string, permission?: string): Promise<boolean>;
+    getAccessibleRepositories(request: GitInterfaces.GetAccessibleRepositoriesRequest): Promise<GitInterfaces.GetAccessibleRepositoriesResponse>;
     createAnnotatedTag(tagObject: GitInterfaces.GitAnnotatedTag, project: string, repositoryId: string): Promise<GitInterfaces.GitAnnotatedTag>;
     getAnnotatedTag(project: string, repositoryId: string, objectId: string): Promise<GitInterfaces.GitAnnotatedTag>;
     getBillableCommitters(project: string, billingDate?: Date, skip?: number, take?: number): Promise<GitInterfaces.BillableCommitter[]>;
@@ -94,6 +97,7 @@ export interface IGitApi extends basem.ClientApiBase {
     getPullRequestConflicts(repositoryId: string, pullRequestId: number, project?: string, skip?: number, top?: number, includeObsolete?: boolean, excludeResolved?: boolean, onlyResolved?: boolean): Promise<GitInterfaces.GitConflict[]>;
     updatePullRequestConflict(conflict: GitInterfaces.GitConflict, repositoryId: string, pullRequestId: number, conflictId: number, project?: string): Promise<GitInterfaces.GitConflict>;
     updatePullRequestConflicts(conflictUpdates: GitInterfaces.GitConflict[], repositoryId: string, pullRequestId: number, project?: string): Promise<GitInterfaces.GitConflictUpdateResult[]>;
+    getPullRequestFilesDiff(repositoryId: string, pullRequestId: number, project?: string, iteration?: number, baseIteration?: number, top?: number, skip?: number): Promise<GitInterfaces.GitPullRequestFilesDiff>;
     getPullRequestIterationChanges(repositoryId: string, pullRequestId: number, iterationId: number, project?: string, top?: number, skip?: number, compareTo?: number): Promise<GitInterfaces.GitPullRequestIterationChanges>;
     getPullRequestIteration(repositoryId: string, pullRequestId: number, iterationId: number, project?: string): Promise<GitInterfaces.GitPullRequestIteration>;
     getPullRequestIterations(repositoryId: string, pullRequestId: number, project?: string, includeCommits?: boolean): Promise<GitInterfaces.GitPullRequestIteration[]>;
@@ -145,7 +149,7 @@ export interface IGitApi extends basem.ClientApiBase {
     deleteRepositoryFromRecycleBin(project: string, repositoryId: string): Promise<void>;
     getRecycleBinRepositories(project: string): Promise<GitInterfaces.GitDeletedRepository[]>;
     restoreRepositoryFromRecycleBin(repositoryDetails: GitInterfaces.GitRecycleBinRepositoryDetails, project: string, repositoryId: string): Promise<GitInterfaces.GitRepository>;
-    getRefs(repositoryId: string, project?: string, filter?: string, includeLinks?: boolean, includeStatuses?: boolean, includeMyBranches?: boolean, latestStatusesOnly?: boolean, peelTags?: boolean, filterContains?: string): Promise<VSSInterfaces.PagedList<GitInterfaces.GitRef>>;
+    getRefs(repositoryId: string, project?: string, filter?: string, includeLinks?: boolean, includeStatuses?: boolean, includeMyBranches?: boolean, latestStatusesOnly?: boolean, peelTags?: boolean, filterContains?: string, includeTargetBranches?: boolean): Promise<VSSInterfaces.PagedList<GitInterfaces.GitRef>>;
     updateRef(newRefInfo: GitInterfaces.GitRefUpdate, repositoryId: string, filter: string, project?: string, projectId?: string): Promise<GitInterfaces.GitRef>;
     updateRefs(refUpdates: GitInterfaces.GitRefUpdate[], repositoryId: string, project?: string, projectId?: string): Promise<GitInterfaces.GitRefUpdateResult[]>;
     createFavorite(favorite: GitInterfaces.GitRefFavorite, project: string): Promise<GitInterfaces.GitRefFavorite>;
@@ -180,6 +184,103 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
     }
 
     public static readonly RESOURCE_AREA_ID = "4e080c62-fa21-4fbc-8fef-2a10a2b38049";
+
+    /**
+     * POST Creates (if needed) the AdvSec Consolidation framework identity and grants it permissions. If projectId is provided, grants scoped to that project only. Otherwise initializes the identity for every project in the organization.
+     * 
+     * @param {string} projectId - Optional project GUID. When omitted, all projects in the organization are initialized.
+     */
+    public async initializeConsolidationIdentity(
+        projectId?: string
+        ): Promise<void> {
+
+        return new Promise<void>(async (resolve, reject) => {
+            let routeValues: any = {
+            };
+
+            let queryValues: any = {
+                '$projectId': projectId,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "git",
+                    "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<void>;
+                res = await this.rest.create<void>(url, null, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * POST Creates (if needed) the AdvSec Autofix framework identity and grants it permissions. If repositoryId is provided, the Git repository permissions are granted scoped to that repository (so they apply even when the repository has permissions inheritance disabled), and projectId is required. If only projectId is provided, grants scoped to that project. Otherwise initializes the identity for every project in the organization.
+     * 
+     * @param {string} projectId - Optional project GUID. Required when repositoryId is provided. When both are omitted, all projects in the organization are initialized.
+     * @param {string} repositoryId - Optional repository GUID. When provided, Git permissions are granted at the repository scope.
+     */
+    public async initializeAutofixIdentity(
+        projectId?: string,
+        repositoryId?: string
+        ): Promise<void> {
+
+        return new Promise<void>(async (resolve, reject) => {
+            let routeValues: any = {
+            };
+
+            let queryValues: any = {
+                '$projectId': projectId,
+                '$repositoryId': repositoryId,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "git",
+                    "7f1a3b2c-4d5e-4f6a-9b8c-1d2e3f4a5b6c",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<void>;
+                res = await this.rest.create<void>(url, null, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
 
     /**
      * DELETE Deletes Enablement status and BillableCommitters data from DB. Deleting the enablement data will effectively disable it for the repositories affected.
@@ -226,10 +327,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -280,10 +383,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.AdvSecEnablementStatus,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -326,10 +431,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -372,10 +479,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -418,10 +527,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -470,10 +581,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -510,10 +623,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -548,10 +663,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -589,10 +706,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -633,10 +752,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -684,10 +805,54 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * POST request to get accessible repositories based on permission (batch operation).
+     * 
+     * @param {GitInterfaces.GetAccessibleRepositoriesRequest} request - Request containing permission and repository IDs to check
+     */
+    public async getAccessibleRepositories(
+        request: GitInterfaces.GetAccessibleRepositoriesRequest
+        ): Promise<GitInterfaces.GetAccessibleRepositoriesResponse> {
+
+        return new Promise<GitInterfaces.GetAccessibleRepositoriesResponse>(async (resolve, reject) => {
+            let routeValues: any = {
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "git",
+                    "a7d8f9e3-2c4b-4f6d-8e1a-3b9c5d7f2e8a",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<GitInterfaces.GetAccessibleRepositoriesResponse>;
+                res = await this.rest.create<GitInterfaces.GetAccessibleRepositoriesResponse>(url, request, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -730,10 +895,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitAnnotatedTag,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -777,10 +944,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitAnnotatedTag,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -831,10 +1000,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -885,10 +1056,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.BillableCommitterDetail,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -945,10 +1118,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1001,6 +1176,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1046,6 +1222,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 resolve((await this.http.post(url, JSON.stringify(blobIds), { "Accept": accept, "Content-Type": "application/json" })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1098,6 +1275,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1151,10 +1329,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitBranchStats,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1202,10 +1382,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitBranchStats,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1248,10 +1430,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitBranchStats,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1305,10 +1489,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitCommitChanges,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1355,10 +1541,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitConflict,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1420,11 +1608,16 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 let ret = this.formatResponse(res.result,
                                               GitInterfaces.TypeInfo.GitConflict,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1473,10 +1666,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitConflict,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1522,10 +1717,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitConflictUpdateResult,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1576,10 +1773,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitCommitRef,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1622,10 +1821,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitCherryPick,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1669,10 +1870,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitCherryPick,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1723,10 +1926,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitCherryPick,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1794,10 +1999,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitCommitDiffs,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1848,10 +2055,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitCommit,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1908,10 +2117,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitCommitRef,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1971,10 +2182,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitCommitRef,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2030,10 +2243,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitCommitRef,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2071,10 +2286,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitDeletedRepository,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2117,10 +2334,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.FileDiff,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2171,10 +2390,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRepositoryRef,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2224,10 +2445,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitForkSyncRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2278,10 +2501,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitForkSyncRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2332,10 +2557,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitForkSyncRequest,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2413,10 +2640,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitItem,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2490,6 +2719,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2558,10 +2788,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitItem,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2635,6 +2867,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2708,6 +2941,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2750,10 +2984,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitImportRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2797,10 +3033,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitImportRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2848,10 +3086,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitImportRequest,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2897,10 +3137,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitImportRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2978,10 +3220,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitItem,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3055,6 +3299,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3123,10 +3368,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitItem,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3200,6 +3447,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3273,13 +3521,14 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
     }
 
     /**
-     * Post for retrieving a creating a batch out of a set of items in a repo / project given a list of paths or a long path
+     * Retrieves a batch of items in a repo / project for a given list of paths or a long path
      * 
      * @param {GitInterfaces.GitItemRequestData} requestData - Request data attributes: ItemDescriptors, IncludeContentMetadata, LatestProcessedChange, IncludeLinks. ItemDescriptors: Collection of items to fetch, including path, version, and recursion level. IncludeContentMetadata: Whether to include metadata for all items LatestProcessedChange: Whether to include shallow ref to commit that last changed each item. IncludeLinks: Whether to include the _links field on the shallow references.
      * @param {string} repositoryId - The name or ID of the repository
@@ -3315,10 +3564,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitItem,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3378,10 +3629,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitCommitRef,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3390,7 +3643,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
     /**
      * Request a git merge operation. Currently we support merging only 2 commits.
      * 
-     * @param {GitInterfaces.GitMergeParameters} mergeParameters - Parents commitIds and merge commit messsage.
+     * @param {GitInterfaces.GitMergeParameters} mergeParameters - Parents commitIds and merge commit message.
      * @param {string} project - Project ID or project name
      * @param {string} repositoryNameOrId - The name or ID of the repository.
      * @param {boolean} includeLinks - True to include links
@@ -3431,10 +3684,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitMerge,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3485,10 +3740,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitMerge,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3546,6 +3803,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3592,10 +3850,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3638,6 +3898,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3681,10 +3942,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.Attachment,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3727,6 +3990,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3776,10 +4040,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3829,10 +4095,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3882,10 +4150,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3942,10 +4212,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitCommitRef,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3988,11 +4260,16 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 let ret = this.formatResponse(res.result,
                                               GitInterfaces.TypeInfo.GitCommitRef,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4039,10 +4316,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitConflict,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4105,10 +4384,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitConflict,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4157,10 +4438,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitConflict,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4206,10 +4489,77 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitConflictUpdateResult,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Retrieve the file diffs for all changes in a pull request.
+     * 
+     * @param {string} repositoryId - The repository ID of the pull request's target branch.
+     * @param {number} pullRequestId - ID of the pull request.
+     * @param {string} project - Project ID or project name
+     * @param {number} iteration - If specified, file diffs will be retrieved for this iteration. If not specified, uses the latest iteration.
+     * @param {number} baseIteration - If specified, file diffs will be compared against this iteration. The default value is zero which indicates the comparison is made against the common commit between the source and target branches.
+     * @param {number} top - Optional. The number of file diffs to retrieve. The default value is 100 and the maximum value is 300.
+     * @param {number} skip - Optional. The number of file diffs to ignore. For example, to retrieve file diffs 101-150, set top to 50 and skip to 100.
+     */
+    public async getPullRequestFilesDiff(
+        repositoryId: string,
+        pullRequestId: number,
+        project?: string,
+        iteration?: number,
+        baseIteration?: number,
+        top?: number,
+        skip?: number
+        ): Promise<GitInterfaces.GitPullRequestFilesDiff> {
+
+        return new Promise<GitInterfaces.GitPullRequestFilesDiff>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                repositoryId: repositoryId,
+                pullRequestId: pullRequestId
+            };
+
+            let queryValues: any = {
+                iteration: iteration,
+                baseIteration: baseIteration,
+                '$top': top,
+                '$skip': skip,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "git",
+                    "7c0e3a89-6f12-4c4e-9a1c-8d3e5f6a7b9d",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<GitInterfaces.GitPullRequestFilesDiff>;
+                res = await this.rest.get<GitInterfaces.GitPullRequestFilesDiff>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              GitInterfaces.TypeInfo.GitPullRequestFilesDiff,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4269,10 +4619,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestIterationChanges,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4319,10 +4671,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestIteration,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4373,10 +4727,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestIteration,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4425,10 +4781,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestStatus,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4478,10 +4836,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4531,10 +4891,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestStatus,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4581,10 +4943,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestStatus,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4638,10 +5002,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4694,10 +5060,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4751,10 +5119,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4808,10 +5178,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4862,10 +5234,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4909,10 +5283,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4963,10 +5339,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5009,10 +5387,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestQuery,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5061,10 +5441,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5110,10 +5492,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5159,10 +5543,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5209,10 +5595,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5259,10 +5647,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5306,10 +5696,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5358,10 +5750,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5407,10 +5801,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5451,10 +5847,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5511,10 +5909,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequest,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5564,10 +5964,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5630,10 +6032,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5693,10 +6097,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequest,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5742,10 +6148,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5791,10 +6199,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5840,10 +6250,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestStatus,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5890,10 +6302,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5940,10 +6354,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestStatus,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5987,10 +6403,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestStatus,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6041,10 +6459,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6093,10 +6513,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.Comment,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6146,10 +6568,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6199,10 +6623,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.Comment,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6249,10 +6675,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.Comment,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6304,10 +6732,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.Comment,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6353,10 +6783,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestCommentThread,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6413,10 +6845,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestCommentThread,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6470,10 +6904,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestCommentThread,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6522,10 +6958,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPullRequestCommentThread,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6569,10 +7007,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6615,10 +7055,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPush,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6672,10 +7114,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPush,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6729,10 +7173,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitPush,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6773,10 +7219,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6814,10 +7262,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitDeletedRepository,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6860,10 +7310,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRepository,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6881,6 +7333,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
      * @param {boolean} latestStatusesOnly - [optional] True to include only the tip commit status for each ref. This option requires `includeStatuses` to be true. The default value is false.
      * @param {boolean} peelTags - [optional] Annotated tags will populate the PeeledObjectId property. default is false.
      * @param {string} filterContains - [optional] A filter to apply to the refs (contains).
+     * @param {boolean} includeTargetBranches - [optional] Includes target branches defined by patterns in pull_request_targets.yml.
      */
     public async getRefs(
         repositoryId: string,
@@ -6891,7 +7344,8 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
         includeMyBranches?: boolean,
         latestStatusesOnly?: boolean,
         peelTags?: boolean,
-        filterContains?: string
+        filterContains?: string,
+        includeTargetBranches?: boolean
         ): Promise<VSSInterfaces.PagedList<GitInterfaces.GitRef>> {
 
         return new Promise<VSSInterfaces.PagedList<GitInterfaces.GitRef>>(async (resolve, reject) => {
@@ -6908,6 +7362,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 latestStatusesOnly: latestStatusesOnly,
                 peelTags: peelTags,
                 filterContains: filterContains,
+                includeTargetBranches: includeTargetBranches,
             };
             
             try {
@@ -6928,11 +7383,16 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 let ret = this.formatResponse(res.result,
                                               GitInterfaces.TypeInfo.GitRef,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6988,10 +7448,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRef,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7041,10 +7503,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRefUpdateResult,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7084,10 +7548,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRefFavorite,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7128,10 +7594,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7172,10 +7640,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRefFavorite,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7223,10 +7693,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRefFavorite,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7269,10 +7741,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRefFavorite,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7319,10 +7793,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRepository,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7363,10 +7839,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7417,10 +7895,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRepository,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7461,10 +7941,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRepository,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7515,10 +7997,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRepository,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7561,10 +8045,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRepository,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7623,11 +8109,16 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 let ret = this.formatResponse(res.result,
                                               GitInterfaces.TypeInfo.GitRepository,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7674,10 +8165,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitConflict,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7739,11 +8232,16 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 let ret = this.formatResponse(res.result,
                                               GitInterfaces.TypeInfo.GitConflict,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7792,10 +8290,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitConflict,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7841,10 +8341,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitConflictUpdateResult,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7887,10 +8389,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRevert,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7934,10 +8438,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRevert,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7988,10 +8494,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitRevert,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -8037,10 +8545,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitStatus,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -8097,10 +8607,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitStatus,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -8148,10 +8660,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -8208,10 +8722,12 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                                               GitInterfaces.TypeInfo.GitTreeRef,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -8264,6 +8780,7 @@ export class GitApi extends basem.ClientApiBase implements IGitApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

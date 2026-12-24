@@ -65,10 +65,12 @@ export class FeatureManagementApi extends basem.ClientApiBase implements IFeatur
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -110,10 +112,12 @@ export class FeatureManagementApi extends basem.ClientApiBase implements IFeatur
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -154,10 +158,12 @@ export class FeatureManagementApi extends basem.ClientApiBase implements IFeatur
                                               FeatureManagementInterfaces.TypeInfo.ContributedFeatureState,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -210,10 +216,12 @@ export class FeatureManagementApi extends basem.ClientApiBase implements IFeatur
                                               FeatureManagementInterfaces.TypeInfo.ContributedFeatureState,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -260,10 +268,12 @@ export class FeatureManagementApi extends basem.ClientApiBase implements IFeatur
                                               FeatureManagementInterfaces.TypeInfo.ContributedFeatureState,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -322,10 +332,12 @@ export class FeatureManagementApi extends basem.ClientApiBase implements IFeatur
                                               FeatureManagementInterfaces.TypeInfo.ContributedFeatureState,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -362,10 +374,12 @@ export class FeatureManagementApi extends basem.ClientApiBase implements IFeatur
                                               FeatureManagementInterfaces.TypeInfo.ContributedFeatureStateQuery,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -405,10 +419,12 @@ export class FeatureManagementApi extends basem.ClientApiBase implements IFeatur
                                               FeatureManagementInterfaces.TypeInfo.ContributedFeatureStateQuery,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -454,10 +470,12 @@ export class FeatureManagementApi extends basem.ClientApiBase implements IFeatur
                                               FeatureManagementInterfaces.TypeInfo.ContributedFeatureStateQuery,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

@@ -611,9 +611,143 @@ export interface CompletionErrorsEvent extends RealTimePullRequestEvent {
 }
 
 /**
+ * Request to create an Enterprise Live Migration.
+ */
+export interface CreateMigrationRequest {
+    /**
+     * Optional name of the agent pool to run the migration pipeline. When not specified, the pool is determined by region.
+     */
+    agentPoolName?: string;
+    /**
+     * Optional configuration options for the migration. See ElmConfigOptions.
+     */
+    configOptions?: ElmConfigOptions;
+    /**
+     * GitHub token (Device Flow or PAT with read:org scope) proving the identity of the migration owner.
+     */
+    gitHubUserToken?: string;
+    /**
+     * Optional. The ID of a GitHub Enterprise service connection to use for pipeline rewiring. May be supplied at create time or attached later via PUT /pipelines. Required at create time when EnableAutoDiscoverPipelines is opted in: a create request that enables auto-discovery without a pipeline service connection is rejected with HTTP 400.
+     */
+    pipelineServiceConnectionId?: string;
+    /**
+     * The UTC date/time representing when the cutover is to occur.
+     */
+    scheduledCutoverDate?: Date;
+    /**
+     * Optional. The set of pre-migration validation policies to skip.
+     */
+    skipValidation?: SkipValidationPolicy;
+    /**
+     * URL identifying the destination respository of migration.
+     */
+    targetRepository: string;
+    /**
+     * True if the migration should only perform pre-migration validation.
+     */
+    validateOnly?: boolean;
+}
+
+/**
+ * A failed or blocked resource from the GitHub migration, mapped back to ADO context.
+ */
+export interface CutoverReviewItem {
+    /**
+     * The error message from GitHub for this failed resource, if any.
+     */
+    error?: string;
+    /**
+     * The full URL to the ADO pull request.
+     */
+    pullRequestUrl?: string;
+    /**
+     * The node state: failed, blocked, or pending.
+     */
+    state?: string;
+    /**
+     * The resource type (e.g. pull_request, pull_request_comment).
+     */
+    type?: string;
+}
+
+/**
+ * Response from the GetCutoverReview API containing failed and blocked resource details.
+ */
+export interface CutoverReviewResponse {
+    blockedCount?: number;
+    failedCount?: number;
+    pendingCount?: number;
+    requiresPipelineVerificationAcknowledgment?: boolean;
+    totalUnprocessedCount?: number;
+    unprocessedItems?: CutoverReviewItem[];
+}
+
+/**
  * Real time event (SignalR) for a discussions update on a pull request
  */
 export interface DiscussionsUpdatedEvent extends RealTimePullRequestEvent {
+}
+
+/**
+ * Strongly-typed configuration options for an Enterprise Live Migration. Sent on <c>CreateMigrationRequest.ConfigOptions</c> and echoed back on <c>Migration.ConfigOptions</c>. All members are optional so the contract can grow additively.
+ */
+export interface ElmConfigOptions {
+    /**
+     * Enable auto-discovery of pipelines for the repository. When unset (default), pipelines must be submitted manually via the POST /pipelines API.
+     */
+    enableAutoDiscoverPipelines?: boolean;
+    /**
+     * Opt in to automatic Azure Boards GitHub connection provisioning on cutover. Disabled by default.
+     */
+    enableBoardsGitHubConnection?: boolean;
+    /**
+     * When <c>true</c>, branch policies will not be migrated to GitHub rulesets during cutover.
+     */
+    skipBranchPolicyMigration?: boolean;
+    /**
+     * When <c>true</c>, the source ADO repository will not be set to read-only (maintenance mode) during cutover.
+     */
+    skipSourceRepoLockdown?: boolean;
+    /**
+     * Pre-migration validation policies to skip. Only honored when the <c>Git.EnterpriseLiveMigration.EnableConfigOptionsSkipValidation</c> feature flag is on; when honored, overwrites the legacy top-level <c>CreateMigrationRequest.SkipValidation</c> bitmask.
+     */
+    skipValidation?: ElmSkipValidationOptions;
+}
+
+/**
+ * Configuration flags for an Enterprise Live Migration. Bits 16-30, allocated downward from 30. Bits 0-15 are reserved for SkipValidationPolicy -- both share the same DB column.
+ */
+export enum ElmMigrationOption {
+    /**
+     * Default configuration.
+     */
+    None = 0,
+    /**
+     * When set, the sync job auto-discovers pipelines for the repository. When unset (default), the user must manually submit pipelines via the POST /pipelines API. Pipelines already in the config file are processed normally regardless.
+     */
+    EnableAutoDiscoverPipelines = 1073741824,
+}
+
+/**
+ * Named-boolean form of <c>SkipValidationPolicy</c>. Setting a property to <c>true</c> tells the server to skip that pre-migration validation.
+ */
+export interface ElmSkipValidationOptions {
+    activePullRequestCount?: boolean;
+    agentPoolExists?: boolean;
+    /**
+     * When <c>true</c>, all validation policies are skipped. Equivalent to setting every other property to <c>true</c>. Never echoed back on responses — only the individual policy properties are populated.
+     */
+    all?: boolean;
+    maxFileSize?: boolean;
+    maxPullRequestSize?: boolean;
+    maxPushPackSize?: boolean;
+    maxReferenceNameLength?: boolean;
+    pullRequestDeltaSize?: boolean;
+    /**
+     * Deprecated. Git LFS migration is supported, so this option has no effect. Retained for compatibility with existing requests and persisted migrations.
+     */
+    sourceRepositoryContainsLfsObjects?: boolean;
+    targetRepositoryDoesNotExist?: boolean;
 }
 
 export interface FileContentMetadata {
@@ -634,6 +768,40 @@ export interface FileDiff {
      * The collection of line diff blocks
      */
     lineDiffBlocks?: LineDiffBlock[];
+    /**
+     * Original path of item if different from current path.
+     */
+    originalPath?: string;
+    /**
+     * Current path of item
+     */
+    path?: string;
+}
+
+/**
+ * Provides properties that describe detailed file differences including line content
+ */
+export interface FileDiffDetail {
+    /**
+     * The type of change (add, delete, rename, edit, etc.)
+     */
+    changeType?: VersionControlChangeType;
+    /**
+     * Whether the item is a folder.
+     */
+    isFolder?: boolean;
+    /**
+     * Whether the item has the Linux executable bit set.
+     */
+    isLinuxExecutable?: boolean;
+    /**
+     * Whether the item is a symbolic link.
+     */
+    isSymbolicLink?: boolean;
+    /**
+     * The collection of detailed line diff blocks
+     */
+    lineDiffBlocks?: LineDiffBlockDetail[];
     /**
      * Original path of item if different from current path.
      */
@@ -674,6 +842,30 @@ export interface FileDiffsCriteria {
      * Commit ID of the target version
      */
     targetVersionCommit?: string;
+}
+
+/**
+ * Request to get accessible repositories based on permission.
+ */
+export interface GetAccessibleRepositoriesRequest {
+    /**
+     * Permission being requested, must be "viewAlert" "dismissAlert" "manage" "viewEnablement" "repoRead" or "repoContribute"
+     */
+    permission?: string;
+    /**
+     * List of repository IDs to check permissions for
+     */
+    repositoryIds?: string[];
+}
+
+/**
+ * Response containing accessible repository IDs.
+ */
+export interface GetAccessibleRepositoriesResponse {
+    /**
+     * List of repository IDs where the user has the requested permission
+     */
+    accessibleRepositoryIds?: string[];
 }
 
 /**
@@ -1917,11 +2109,11 @@ export interface GitPullRequestCompletionOptions {
      */
     mergeCommitMessage?: string;
     /**
-     * Specify the strategy used to merge the pull request during completion. If MergeStrategy is not set to any value, a no-FF merge will be created if SquashMerge == false. If MergeStrategy is not set to any value, the pull request commits will be squashed if SquashMerge == true. The SquashMerge property is deprecated. It is recommended that you explicitly set MergeStrategy in all cases. If an explicit value is provided for MergeStrategy, the SquashMerge property will be ignored.
+     * Specify the strategy used to merge the pull request during completion. If MergeStrategy is not set to any value, the service selects the first merge strategy not prohibited by the target branch’s policy. If the limit merge type policy is not configured, the default is noFastForward unless the deprecated SquashMerge is true, in which case the default is squash. If an explicit value is provided for MergeStrategy, the SquashMerge property will be ignored.
      */
     mergeStrategy?: GitPullRequestMergeStrategy;
     /**
-     * SquashMerge is deprecated. You should explicitly set the value of MergeStrategy. If MergeStrategy is set to any value, the SquashMerge value will be ignored. If MergeStrategy is not set, the merge strategy will be no-fast-forward if this flag is false, or squash if true.
+     * SquashMerge is deprecated. You should explicitly set the value of MergeStrategy. This flag is only used when MergeStrategy is not specified and the target branch has no merge-strategy policy configured. In all other cases it is ignored.
      */
     squashMerge?: boolean;
     /**
@@ -1932,6 +2124,24 @@ export interface GitPullRequestCompletionOptions {
      * If true, the current completion attempt was triggered via auto-complete. Used internally.
      */
     triggeredByAutoComplete?: boolean;
+}
+
+/**
+ * Collection of file diffs for a pull request.
+ */
+export interface GitPullRequestFilesDiff {
+    /**
+     * File diffs for all changed files in the pull request.
+     */
+    fileDiffs?: FileDiffDetail[];
+    /**
+     * Description of the pull request.
+     */
+    pullRequestDescription?: string;
+    /**
+     * Title of the pull request.
+     */
+    pullRequestTitle?: string;
 }
 
 /**
@@ -2156,6 +2366,10 @@ export interface GitPullRequestSearchCriteria {
      */
     includeLinks?: boolean;
     /**
+     * Retained for compatibility with existing clients and serialized payloads. This deprecated property has no effect and is ignored by the server.
+     */
+    labels?: string[];
+    /**
      * If specified, filters pull requests that created/closed before this date based on the queryTimeRangeType specified.
      */
     maxTime?: Date;
@@ -2187,6 +2401,10 @@ export interface GitPullRequestSearchCriteria {
      * If set, search for pull requests that are in this state. Defaults to Active if unset.
      */
     status?: PullRequestStatus;
+    /**
+     * Retained for compatibility with existing clients and serialized payloads. This deprecated property has no effect and is ignored by the server.
+     */
+    tagsFilterOperator?: TagsFilterOperator;
     /**
      * If set, search for pull requests into this branch.
      */
@@ -3038,7 +3256,7 @@ export interface IdentityRefWithVote extends VSSInterfaces.IdentityRef {
      */
     reviewerUrl?: string;
     /**
-     * Vote on a pull request:<br /> 10 - approved 5 - approved with suggestions 0 - no vote -5 - waiting for author -10 - rejected
+     * Vote on a pull request:<br /> 10 - approved 5 - approved with suggestions 0 - no vote -5 - waiting for author -10 - rejected 15 - bypassed / not applicable; satisfies required reviewer requirements without counting as a generic approval
      */
     vote?: number;
     /**
@@ -3169,9 +3387,355 @@ export enum LineDiffBlockChangeType {
 }
 
 /**
+ * The class to represent a detailed line diff block with line content
+ */
+export interface LineDiffBlockDetail {
+    /**
+     * Type of change that was made to the block.
+     */
+    changeType?: LineDiffBlockChangeType;
+    /**
+     * Line number where this block starts in modified file.
+     */
+    modifiedLineNumberStart?: number;
+    /**
+     * Modified lines of content in this block.
+     */
+    modifiedLines?: string[];
+    /**
+     * Count of lines in this block in modified file.
+     */
+    modifiedLinesCount?: number;
+    /**
+     * Line number where this block starts in original file.
+     */
+    originalLineNumberStart?: number;
+    /**
+     * Original lines of content in this block.
+     */
+    originalLines?: string[];
+    /**
+     * Count of lines in this block in original file.
+     */
+    originalLinesCount?: number;
+}
+
+/**
  * Real time event (SignalR) for a merge completed on a pull request
  */
 export interface MergeCompletedEvent extends RealTimePullRequestEvent {
+}
+
+/**
+ * An Enterprise Live Migration
+ */
+export interface Migration {
+    /**
+     * The name of the agent pool used to run the migration pipeline.
+     */
+    agentPoolName?: string;
+    /**
+     * The identity that last changed this migration.
+     */
+    changedBy?: VSSInterfaces.IdentityRef;
+    /**
+     * The UTC date/time this migration was last changed.
+     */
+    changedDate?: Date;
+    /**
+     * The UTC date/time of the last successful code synchronization pass.
+     */
+    codeSyncDate?: Date;
+    /**
+     * Configuration options for the migration.
+     */
+    configOptions?: ElmConfigOptions;
+    /**
+     * The identity that created this migration.
+     */
+    createdBy?: VSSInterfaces.IdentityRef;
+    /**
+     * The UTC date/time this migration was created.
+     */
+    createdDate?: Date;
+    /**
+     * The error that caused this migration to fail.
+     */
+    errorMessage?: string;
+    /**
+     * The UTC date/time of the last successful pull request synchronization pass.
+     */
+    pullRequestSyncDate?: Date;
+    /**
+     * RepositoryId
+     */
+    repositoryId?: string;
+    /**
+     * The UTC date/time representing when the cutover is to occur.
+     */
+    scheduledCutoverDate?: Date;
+    /**
+     * The pre-migration validation policies that are being skipped.
+     */
+    skipValidation?: SkipValidationPolicy;
+    /**
+     * The current stage of the migration (Queued, Validation, Synchronization, Cutover, Migrated).
+     */
+    stage?: MigrationStage;
+    /**
+     * If the migration is 'active', 'complete', or 'failed'.
+     */
+    status?: MigrationStatus;
+    /**
+     * The ID of the user that will end up owning the migrated repository.
+     */
+    targetOwnerUserId: string;
+    /**
+     * URL identifying the destination respository of migration.
+     */
+    targetRepository: string;
+    /**
+     * True if the migration should only perform pre-migration validation.
+     */
+    validateOnly?: boolean;
+    /**
+     * A list of any issues found during pre-migration checks.
+     */
+    validationIssues?: string[];
+}
+
+/**
+ * The current stage of an Enterprise Live Migration.
+ */
+export enum MigrationStage {
+    /**
+     * The migration has been created but pre-check validation has not started yet.
+     */
+    Queued = 0,
+    /**
+     * Pre-check validation is in progress.
+     */
+    Validation = 1,
+    /**
+     * Code and PR synchronization is in progress.
+     */
+    Synchronization = 2,
+    /**
+     * The migration is in the cutover phase.
+     */
+    Cutover = 3,
+    /**
+     * The migration has been fully migrated.
+     */
+    Migrated = 4,
+    /**
+     * Initial backfill is complete. Delta synchronization continues until cutover is scheduled.
+     */
+    ReadyForCutover = 5,
+    /**
+     * GitHub migration provisioning failed; the migration will retry synchronization on the next job run without re-running validation.
+     */
+    Degraded = 6,
+    /**
+     * Cutover is blocked because failed or blocked resources were detected. The user must review failures and approve before cutover can proceed.
+     */
+    ReviewForCutover = 7,
+}
+
+/**
+ * The status of an Enterprise Live Migration.
+ */
+export enum MigrationStatus {
+    /**
+     * The migration is active.
+     */
+    Active = 0,
+    /**
+     * The migration has completed successfully.
+     */
+    Completed = 1,
+    /**
+     * The migration has completed with a failure. The error details can be found in the Migration.Error property.
+     */
+    Failed = 2,
+    /**
+     * The migration was paused.
+     */
+    Paused = 3,
+}
+
+/**
+ * Classification of a pipeline being rewired.
+ */
+export enum PipelineClassification {
+    /**
+     * Classification has not been determined yet.
+     */
+    Unknown = 0,
+    /**
+     * Pipeline is in the same project, uses only self repo, no cross-repo templates.
+     */
+    Simple = 1,
+    /**
+     * Pipeline uses extends/template from the same repo (resolves via self).
+     */
+    SameRepoTemplates = 2,
+    /**
+     * Pipeline references templates from another repo via resources.repositories.
+     */
+    CrossRepoTemplates = 3,
+    /**
+     * Pipeline checks out multiple repos including the migrated one.
+     */
+    MultiRepoCheckout = 4,
+    /**
+     * Pipeline YAML lives in a different repo; the migrated repo is referenced in resources.
+     */
+    SeparatePipelineRepo = 5,
+    /**
+     * Pipeline is in a different AzDO project than the migrated repo.
+     */
+    CrossProject = 6,
+}
+
+/**
+ * A classification finding for a pipeline. Each finding represents a characteristic that makes the pipeline complex (e.g., cross-repo references, multi-checkout). A pipeline with zero findings is Simple.
+ */
+export interface PipelineClassificationFinding {
+    /**
+     * External repositories involved in the finding, if any.
+     */
+    affectedRepositories?: string[];
+    /**
+     * User-facing description of the issue.
+     */
+    description?: string;
+    /**
+     * Short stable identifier for the rule that produced this finding.
+     */
+    ruleName?: string;
+}
+
+/**
+ * Represents the rewiring state of a single pipeline within a migration.
+ */
+export interface PipelineRewireEntry {
+    /**
+     * True if the user has acknowledged this pipeline (e.g., confirmed a complex pipeline has been manually fixed). Acknowledged pipelines do not block cutover.
+     */
+    acknowledged?: boolean;
+    /**
+     * The classification of the pipeline.
+     */
+    classification?: PipelineClassification;
+    /**
+     * The build definition ID of the clone pipeline, if one has been created.
+     */
+    cloneDefinitionId?: number;
+    /**
+     * The YAML filename of the clone on the elm/migrations branch (for complex cases only).
+     */
+    cloneYamlFile?: string;
+    /**
+     * The build definition ID of the pipeline.
+     */
+    definitionId?: number;
+    /**
+     * Error message if the pipeline rewiring failed.
+     */
+    errorMessage?: string;
+    /**
+     * Classification findings that describe why this pipeline is complex. Empty for Simple pipelines.
+     */
+    findings?: PipelineClassificationFinding[];
+    /**
+     * The name of the pipeline definition.
+     */
+    name?: string;
+    /**
+     * The folder path of the pipeline definition.
+     */
+    path?: string;
+    /**
+     * The project ID containing this pipeline.
+     */
+    projectId?: string;
+    /**
+     * The project name containing this pipeline.
+     */
+    projectName?: string;
+    /**
+     * List of repositories referenced by this pipeline that need mappings. Populated when Status is "needsMappings".
+     */
+    requiredMappings?: RepositoryReference[];
+    /**
+     * The current rewiring status.
+     */
+    status?: PipelineRewireStatus;
+    /**
+     * The YAML filename used by the pipeline definition.
+     */
+    yamlFilename?: string;
+}
+
+/**
+ * Response containing the pipeline rewiring configuration and status for a migration.
+ */
+export interface PipelineRewireResponse {
+    /**
+     * The list of pipelines and their rewiring status.
+     */
+    pipelines?: PipelineRewireEntry[];
+    /**
+     * The GitHub Enterprise service connection ID used for pipeline clones.
+     */
+    serviceConnectionId?: string;
+}
+
+/**
+ * The rewiring status of a pipeline.
+ */
+export enum PipelineRewireStatus {
+    /**
+     * Pipeline has been submitted but classification has not started.
+     */
+    Pending = 0,
+    /**
+     * Pipeline is being classified.
+     */
+    Classifying = 1,
+    /**
+     * Pre-checks passed. Ready for rewiring.
+     */
+    PreCheckPassed = 2,
+    /**
+     * Pre-checks failed.
+     */
+    PreCheckFailed = 3,
+    /**
+     * Pipeline has cross-repo references that require repository mappings from the user.
+     */
+    NeedsMappings = 4,
+    /**
+     * A clone definition has been created for testing.
+     */
+    CloneCreated = 5,
+    /**
+     * Rewiring is complete — clone created and ready or original swapped at cutover.
+     */
+    Rewired = 8,
+    /**
+     * The original pipeline has been swapped to point at GitHub. Cutover complete.
+     */
+    SwapComplete = 9,
+    /**
+     * Rewiring failed.
+     */
+    Failed = 10,
+    /**
+     * Clone YAML has been written to the AzDO source repo's <c>elm/migrations</c> branch and is waiting for ELM code sync to mirror it to GitHub before the clone BuildDefinition can be created. Each sync cycle re-checks GitHub for the snapshotted commit; once visible the entry advances to CloneCreated.
+     */
+    AwaitingCodeSync = 11,
 }
 
 /**
@@ -3307,6 +3871,38 @@ export enum RefFavoriteType {
 }
 
 /**
+ * Maps an AzDO repository to its GitHub counterpart for cross-repo pipeline rewiring. Used when a pipeline references templates or resources from another AzDO repo that has been (or will be) migrated to GitHub.
+ */
+export interface RepositoryMapping {
+    /**
+     * The AzDO repository GUID of the source repository.
+     */
+    sourceRepositoryId: string;
+    /**
+     * The GitHub target repository in "owner/repo" format.
+     */
+    targetRepository: string;
+}
+
+/**
+ * Describes a repository referenced by a pipeline that may need a mapping for cross-repo rewiring. Surfaced in RequiredMappings when the pipeline status is NeedsMappings.
+ */
+export interface RepositoryReference {
+    /**
+     * The AzDO repository GUID, if resolvable.
+     */
+    repositoryId?: string;
+    /**
+     * The repository name as referenced in the YAML (e.g. "MyProject/TemplatesRepo").
+     */
+    repositoryName: string;
+    /**
+     * The repository type as declared in the YAML (e.g. "git", "github").
+     */
+    repositoryType?: string;
+}
+
+/**
  * Real time event (SignalR) for when the target branch of a pull request is changed
  */
 export interface RetargetEvent extends RealTimePullRequestEvent {
@@ -3344,6 +3940,64 @@ export interface ShareNotificationContext {
     receivers?: VSSInterfaces.IdentityRef[];
 }
 
+/**
+ * Flags that identify which pre-migration validation policies to skip.
+ */
+export enum SkipValidationPolicy {
+    /**
+     * Do not skip any validation policies.
+     */
+    None = 0,
+    /**
+     * Skip the active pull request count policy.
+     */
+    ActivePullRequestCount = 1,
+    /**
+     * Skip the pull request delta size policy.
+     */
+    PullRequestDeltaSize = 2,
+    /**
+     * Skip the agent pool exists policy.
+     */
+    AgentPoolExists = 4,
+    /**
+     * Skip the max file size policy.
+     */
+    MaxFileSize = 8,
+    /**
+     * Skip the max pull request size policy.
+     */
+    MaxPullRequestSize = 16,
+    /**
+     * Skip the max push pack size policy.
+     */
+    MaxPushPackSize = 32,
+    /**
+     * Skip the max reference name length policy.
+     */
+    MaxReferenceNameLength = 64,
+    /**
+     * Skip the target repository does not exist policy.
+     */
+    TargetRepositoryDoesNotExist = 256,
+    /**
+     * Deprecated. Git LFS migration is supported, so this flag has no effect. Retained for compatibility with existing requests and persisted migrations.
+     */
+    SourceRepositoryContainsLfsObjects = 512,
+    /**
+     * Skip the source repository read-only (maintenance) check policy.
+     */
+    SourceRepositoryNotReadOnly = 1024,
+    /**
+     * Skip provisioning of Boards GitHub connection.
+     */
+    BoardsGitHubConnectionProvisioning = 2048,
+    /**
+     * Skip all validation policies.
+     */
+    All = 2147483647,
+}
+
 export interface SourceToTargetRef {
     /**
      * The source ref to copy. For example, refs/heads/master.
@@ -3371,6 +4025,24 @@ export interface StatusesDeletedEvent extends RealTimePullRequestEvent {
  * Real time event (SignalR) for a status update on a pull request
  */
 export interface StatusUpdatedEvent extends RealTimePullRequestEvent {
+}
+
+/**
+ * Request to submit pipelines for rewiring as part of an Enterprise Live Migration.
+ */
+export interface SubmitPipelinesRequest {
+    /**
+     * The build definition IDs of the pipelines to rewire.
+     */
+    pipelineIds: number[];
+    /**
+     * Optional mappings for cross-repo references. When a pipeline's YAML references another AzDO repository (via resources.repositories), this mapping tells us which GitHub repository it corresponds to. Not required for simple pipelines.
+     */
+    repositoryMappings?: RepositoryMapping[];
+    /**
+     * The ID of the GitHub service connection to use for the rewired pipelines. This must be a project-scoped service connection with access to the target GitHub org.
+     */
+    serviceConnectionId: string;
 }
 
 /**
@@ -3418,6 +4090,20 @@ export enum SupportedIdeType {
     VisualStudio = 11,
     VSCode = 14,
     WebStorm = 12,
+}
+
+/**
+ * Operator used for filtering pull requests by tags/labels.
+ */
+export enum TagsFilterOperator {
+    /**
+     * Pull request must have ALL specified tags.
+     */
+    And = 0,
+    /**
+     * Pull request must have AT LEAST ONE of the specified tags.
+     */
+    Or = 1,
 }
 
 /**
@@ -4049,6 +4735,62 @@ export enum TfvcVersionType {
 export interface TitleDescriptionUpdatedEvent extends RealTimePullRequestEvent {
 }
 
+/**
+ * Request to update an Enterprise Live Migration.
+ */
+export interface UpdateMigrationRequest {
+    /**
+     * The number of failed and blocked resources the user has reviewed and accepted. Required when approving cutover for a migration in the ReviewForCutover stage. Must match the current total failure count; rejected if the count has changed. Set to int.MaxValue to accept all failures (requires AllowBlanketCutoverApproval feature flag).
+     */
+    cutoverFailureAcceptedCount?: number;
+    /**
+     * Set to true to acknowledge that all rewired pipelines have been verified. Required for cutover when RequiresPipelineVerificationAcknowledgment is true. Independent of CutoverFailureAcceptedCount.
+     */
+    pipelinesVerified?: boolean;
+    /**
+     * The UTC date/time representing when the cutover is to occur.
+     */
+    scheduledCutoverDate?: Date;
+    /**
+     * The status requested for the migration. Allowed values are "Active" and "Paused".
+     */
+    statusRequested?: MigrationStatus;
+    /**
+     * True if the migration should only perform pre-migration validation.
+     */
+    validateOnly?: boolean;
+}
+
+/**
+ * Request to update the pipeline rewiring configuration for a migration. All fields are optional — only provided fields are applied.
+ */
+export interface UpdatePipelinesRequest {
+    /**
+     * Pipeline definition IDs to acknowledge. Acknowledged pipelines (including complex or failed ones) do not block cutover.
+     */
+    acknowledgePipelineIds?: number[];
+    /**
+     * Pipeline definition IDs to add to the rewiring selection.
+     */
+    addPipelineIds?: number[];
+    /**
+     * Pipeline definition IDs to remove from the rewiring selection. If a clone exists for a removed pipeline, it will be deleted.
+     */
+    removePipelineIds?: number[];
+    /**
+     * Repository mappings to add or update. Merged by SourceRepositoryId — if a mapping for the same source repo already exists, it is replaced.
+     */
+    repositoryMappings?: RepositoryMapping[];
+    /**
+     * Pipeline definition IDs to retry. Matching entries in Failed status are reset so the next sync cycle retries them. One-shot: the reset happens immediately and the IDs are not persisted.
+     */
+    retryFailedPipelineIds?: number[];
+    /**
+     * Updated GitHub service connection ID.
+     */
+    serviceConnectionId?: string;
+}
+
 export interface UpdateRefsRequest {
     refUpdateRequests?: GitRefUpdate[];
     updateMode?: GitRefUpdateMode;
@@ -4132,7 +4874,17 @@ export var TypeInfo = {
             "system": 3
         }
     },
+    CreateMigrationRequest: <any>{
+    },
+    ElmMigrationOption: {
+        enumValues: {
+            "none": 0,
+            "enableAutoDiscoverPipelines": 1073741824
+        }
+    },
     FileDiff: <any>{
+    },
+    FileDiffDetail: <any>{
     },
     GitAnnotatedTag: <any>{
     },
@@ -4312,6 +5064,8 @@ export var TypeInfo = {
     GitPullRequestCommentThread: <any>{
     },
     GitPullRequestCompletionOptions: <any>{
+    },
+    GitPullRequestFilesDiff: <any>{
     },
     GitPullRequestIteration: <any>{
     },
@@ -4550,6 +5304,59 @@ export var TypeInfo = {
             "edit": 3
         }
     },
+    LineDiffBlockDetail: <any>{
+    },
+    Migration: <any>{
+    },
+    MigrationStage: {
+        enumValues: {
+            "queued": 0,
+            "validation": 1,
+            "synchronization": 2,
+            "cutover": 3,
+            "migrated": 4,
+            "readyForCutover": 5,
+            "degraded": 6,
+            "reviewForCutover": 7
+        }
+    },
+    MigrationStatus: {
+        enumValues: {
+            "active": 0,
+            "completed": 1,
+            "failed": 2,
+            "paused": 3
+        }
+    },
+    PipelineClassification: {
+        enumValues: {
+            "unknown": 0,
+            "simple": 1,
+            "sameRepoTemplates": 2,
+            "crossRepoTemplates": 3,
+            "multiRepoCheckout": 4,
+            "separatePipelineRepo": 5,
+            "crossProject": 6
+        }
+    },
+    PipelineRewireEntry: <any>{
+    },
+    PipelineRewireResponse: <any>{
+    },
+    PipelineRewireStatus: {
+        enumValues: {
+            "pending": 0,
+            "classifying": 1,
+            "preCheckPassed": 2,
+            "preCheckFailed": 3,
+            "needsMappings": 4,
+            "cloneCreated": 5,
+            "rewired": 8,
+            "swapComplete": 9,
+            "failed": 10,
+            "awaitingCodeSync": 11
+        }
+    },
     PullRequestAsyncStatus: {
         enumValues: {
             "notSet": 0,
@@ -4590,6 +5397,23 @@ export var TypeInfo = {
             "ref": 2
         }
     },
+    SkipValidationPolicy: {
+        enumValues: {
+            "none": 0,
+            "activePullRequestCount": 1,
+            "pullRequestDeltaSize": 2,
+            "agentPoolExists": 4,
+            "maxFileSize": 8,
+            "maxPullRequestSize": 16,
+            "maxPushPackSize": 32,
+            "maxReferenceNameLength": 64,
+            "targetRepositoryDoesNotExist": 256,
+            "sourceRepositoryContainsLfsObjects": 512,
+            "sourceRepositoryNotReadOnly": 1024,
+            "boardsGitHubConnectionProvisioning": 2048,
+            "all": 2147483647
+        }
+    },
     SupportedIde: <any>{
     },
     SupportedIdeType: {
@@ -4609,6 +5433,12 @@ export var TypeInfo = {
             "visualStudio": 11,
             "vsCode": 14,
             "webStorm": 12
+        }
+    },
+    TagsFilterOperator: {
+        enumValues: {
+            "and": 0,
+            "or": 1
         }
     },
     TfvcBranch: <any>{
@@ -4661,6 +5491,8 @@ export var TypeInfo = {
             "tip": 6,
             "mergeSource": 7
         }
+    },
+    UpdateMigrationRequest: <any>{
     },
     UpdateRefsRequest: <any>{
     },
@@ -4769,10 +5601,29 @@ TypeInfo.CommentThread.fields = {
     }
 };
 
+TypeInfo.CreateMigrationRequest.fields = {
+    scheduledCutoverDate: {
+        isDate: true,
+    },
+    skipValidation: {
+        enumType: TypeInfo.SkipValidationPolicy
+    }
+};
+
 TypeInfo.FileDiff.fields = {
     lineDiffBlocks: {
         isArray: true,
         typeInfo: TypeInfo.LineDiffBlock
+    }
+};
+
+TypeInfo.FileDiffDetail.fields = {
+    changeType: {
+        enumType: TypeInfo.VersionControlChangeType
+    },
+    lineDiffBlocks: {
+        isArray: true,
+        typeInfo: TypeInfo.LineDiffBlockDetail
     }
 };
 
@@ -5524,6 +6375,13 @@ TypeInfo.GitPullRequestCompletionOptions.fields = {
     }
 };
 
+TypeInfo.GitPullRequestFilesDiff.fields = {
+    fileDiffs: {
+        isArray: true,
+        typeInfo: TypeInfo.FileDiffDetail
+    }
+};
+
 TypeInfo.GitPullRequestIteration.fields = {
     changeList: {
         isArray: true,
@@ -5591,6 +6449,9 @@ TypeInfo.GitPullRequestSearchCriteria.fields = {
     },
     status: {
         enumType: TypeInfo.PullRequestStatus
+    },
+    tagsFilterOperator: {
+        enumType: TypeInfo.TagsFilterOperator
     }
 };
 
@@ -5864,6 +6725,55 @@ TypeInfo.LineDiffBlock.fields = {
     }
 };
 
+TypeInfo.LineDiffBlockDetail.fields = {
+    changeType: {
+        enumType: TypeInfo.LineDiffBlockChangeType
+    }
+};
+
+TypeInfo.Migration.fields = {
+    changedDate: {
+        isDate: true,
+    },
+    codeSyncDate: {
+        isDate: true,
+    },
+    createdDate: {
+        isDate: true,
+    },
+    pullRequestSyncDate: {
+        isDate: true,
+    },
+    scheduledCutoverDate: {
+        isDate: true,
+    },
+    skipValidation: {
+        enumType: TypeInfo.SkipValidationPolicy
+    },
+    stage: {
+        enumType: TypeInfo.MigrationStage
+    },
+    status: {
+        enumType: TypeInfo.MigrationStatus
+    }
+};
+
+TypeInfo.PipelineRewireEntry.fields = {
+    classification: {
+        enumType: TypeInfo.PipelineClassification
+    },
+    status: {
+        enumType: TypeInfo.PipelineRewireStatus
+    }
+};
+
+TypeInfo.PipelineRewireResponse.fields = {
+    pipelines: {
+        isArray: true,
+        typeInfo: TypeInfo.PipelineRewireEntry
+    }
+};
+
 TypeInfo.SupportedIde.fields = {
     ideType: {
         enumType: TypeInfo.SupportedIdeType
@@ -5995,6 +6905,15 @@ TypeInfo.TfvcVersionDescriptor.fields = {
     },
     versionType: {
         enumType: TypeInfo.TfvcVersionType
+    }
+};
+
+TypeInfo.UpdateMigrationRequest.fields = {
+    scheduledCutoverDate: {
+        isDate: true,
+    },
+    statusRequested: {
+        enumType: TypeInfo.MigrationStatus
     }
 };
 

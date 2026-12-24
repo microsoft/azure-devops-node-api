@@ -85,10 +85,12 @@ export class PipelinesApi extends basem.ClientApiBase implements IPipelinesApi {
                                               PipelinesInterfaces.TypeInfo.Artifact,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -142,10 +144,12 @@ export class PipelinesApi extends basem.ClientApiBase implements IPipelinesApi {
                                               PipelinesInterfaces.TypeInfo.Log,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -196,10 +200,12 @@ export class PipelinesApi extends basem.ClientApiBase implements IPipelinesApi {
                                               PipelinesInterfaces.TypeInfo.LogCollection,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -239,10 +245,12 @@ export class PipelinesApi extends basem.ClientApiBase implements IPipelinesApi {
                                               PipelinesInterfaces.TypeInfo.Pipeline,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -290,10 +298,12 @@ export class PipelinesApi extends basem.ClientApiBase implements IPipelinesApi {
                                               PipelinesInterfaces.TypeInfo.Pipeline,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -344,10 +354,12 @@ export class PipelinesApi extends basem.ClientApiBase implements IPipelinesApi {
                                               PipelinesInterfaces.TypeInfo.Pipeline,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -397,10 +409,12 @@ export class PipelinesApi extends basem.ClientApiBase implements IPipelinesApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -444,10 +458,12 @@ export class PipelinesApi extends basem.ClientApiBase implements IPipelinesApi {
                                               PipelinesInterfaces.TypeInfo.Run,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -488,10 +504,12 @@ export class PipelinesApi extends basem.ClientApiBase implements IPipelinesApi {
                                               PipelinesInterfaces.TypeInfo.Run,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -541,10 +559,12 @@ export class PipelinesApi extends basem.ClientApiBase implements IPipelinesApi {
                                               PipelinesInterfaces.TypeInfo.Run,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

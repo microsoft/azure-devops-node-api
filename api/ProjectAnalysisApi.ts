@@ -60,10 +60,12 @@ export class ProjectAnalysisApi extends basem.ClientApiBase implements IProjectA
                                               ProjectAnalysisInterfaces.TypeInfo.ProjectLanguageAnalytics,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -115,10 +117,12 @@ export class ProjectAnalysisApi extends basem.ClientApiBase implements IProjectA
                                               ProjectAnalysisInterfaces.TypeInfo.ProjectActivityMetrics,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -184,10 +188,12 @@ export class ProjectAnalysisApi extends basem.ClientApiBase implements IProjectA
                                               ProjectAnalysisInterfaces.TypeInfo.RepositoryActivityMetrics,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -242,10 +248,12 @@ export class ProjectAnalysisApi extends basem.ClientApiBase implements IProjectA
                                               ProjectAnalysisInterfaces.TypeInfo.RepositoryActivityMetrics,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

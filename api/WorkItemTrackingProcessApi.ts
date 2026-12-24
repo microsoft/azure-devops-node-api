@@ -117,10 +117,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessBehavior,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -161,10 +163,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -212,10 +216,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessBehavior,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -260,10 +266,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessBehavior,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -306,10 +314,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessBehavior,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -355,10 +365,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -414,10 +426,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -464,10 +478,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -516,10 +532,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -562,10 +580,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessWorkItemTypeField,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -606,10 +626,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessWorkItemTypeField,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -660,10 +682,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessWorkItemTypeField,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -707,10 +731,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -756,10 +782,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessWorkItemTypeField,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -808,10 +836,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -879,10 +909,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -944,10 +976,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -997,10 +1031,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1052,10 +1088,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1096,10 +1134,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.FormLayout,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1136,10 +1176,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1177,10 +1219,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1218,10 +1262,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1256,10 +1302,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1299,10 +1347,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1345,10 +1395,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.Page,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1392,10 +1444,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1438,10 +1492,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.Page,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1478,10 +1534,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessInfo,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1519,10 +1577,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1562,10 +1622,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessInfo,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1607,10 +1669,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessInfo,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1655,10 +1719,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessInfo,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1701,10 +1767,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessRule,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1748,10 +1816,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1795,10 +1865,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessRule,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1839,10 +1911,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessRule,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1888,10 +1962,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessRule,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1934,10 +2010,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.WorkItemStateResultModel,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1981,10 +2059,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2028,10 +2108,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.WorkItemStateResultModel,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2072,10 +2154,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.WorkItemStateResultModel,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2121,10 +2205,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.WorkItemStateResultModel,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2170,10 +2256,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.WorkItemStateResultModel,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2217,10 +2305,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2261,10 +2351,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2310,10 +2402,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2353,10 +2447,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessWorkItemType,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2397,10 +2493,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2448,10 +2546,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessWorkItemType,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2496,10 +2596,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessWorkItemType,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2542,10 +2644,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               WorkItemTrackingProcessInterfaces.TypeInfo.ProcessWorkItemType,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2588,10 +2692,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2635,10 +2741,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2679,10 +2787,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2726,10 +2836,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2772,10 +2884,12 @@ export class WorkItemTrackingProcessApi extends basem.ClientApiBase implements I
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

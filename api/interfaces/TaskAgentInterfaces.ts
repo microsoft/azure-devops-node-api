@@ -1066,14 +1066,12 @@ export interface EnvironmentReference {
     name?: string;
 }
 
-export interface EnvironmentResource {
+export interface EnvironmentResource extends EnvironmentReference {
     createdBy?: VSSInterfaces.IdentityRef;
     createdOn?: Date;
     environmentReference?: EnvironmentReference;
-    id?: number;
     lastModifiedBy?: VSSInterfaces.IdentityRef;
     lastModifiedOn?: Date;
-    name?: string;
     /**
      * Tags of the Environment Resource.
      */
@@ -1180,6 +1178,18 @@ export enum ExclusiveLockType {
 }
 
 export interface ExpressionValidationItem extends ValidationItem {
+}
+
+export interface ExternalRepositoryResource {
+    displayName?: string;
+    externalId?: string;
+    externalRepositoryId?: string;
+    hostName?: string;
+}
+
+export interface FilterDropDownItem {
+    displayName?: string;
+    id?: string;
 }
 
 export interface HelpLink {
@@ -1507,7 +1517,7 @@ export interface PackageMetadata {
      */
     filename?: string;
     /**
-     * MD5 hash as a base64 string
+     * SHA-256 hash as a hexadecimal string.
      */
     hashValue?: string;
     /**
@@ -1566,12 +1576,16 @@ export interface PublishTaskGroupMetadata {
 }
 
 export interface ResourceFilterOptions {
+    endpointSchemes?: FilterDropDownItem[];
+    endpointSchemeUrlIds?: { [key: string] : string; };
+    endpointTypes?: FilterDropDownItem[];
     identities?: VSSInterfaces.IdentityRef[];
     resourceTypes?: string[];
 }
 
 export interface ResourceFilters {
     createdBy?: string[];
+    resourceAuthScheme?: string[];
     resourceType?: string[];
     searchText?: string;
 }
@@ -1624,6 +1638,7 @@ export interface ResourceLimit {
     isHosted?: boolean;
     isPremium?: boolean;
     parallelismTag?: string;
+    quotaId?: string;
     resourceLimitsData?: { [key: string] : string; };
     totalCount?: number;
     totalMinutes?: number;
@@ -2097,6 +2112,7 @@ export interface TaskAgentCloudRequest {
     agentData?: any;
     agentSpecification?: any;
     pool?: TaskAgentPoolReference;
+    poolProvidersTags?: { [key: string] : string; };
     provisionedTime?: Date;
     provisionRequestTime?: Date;
     releaseRequestTime?: Date;
@@ -2134,12 +2150,8 @@ export interface TaskAgentJob {
 /**
  * A job request for an agent.
  */
-export interface TaskAgentJobRequest {
+export interface TaskAgentJobRequest extends TaskAgentJobRequestRef {
     agentSpecification?: any;
-    /**
-     * The date/time this request was assigned.
-     */
-    assignTime?: Date;
     /**
      * Additional data about the request.
      */
@@ -2152,10 +2164,6 @@ export interface TaskAgentJobRequest {
      * A list of demands required to fulfill this request.
      */
     demands?: Demand[];
-    /**
-     * The date/time this request was finished.
-     */
-    finishTime?: Date;
     /**
      * The host which triggered this request.
      */
@@ -2174,7 +2182,6 @@ export interface TaskAgentJobRequest {
     lockedUntil?: Date;
     matchedAgents?: TaskAgentReference[];
     matchesAllAgentsInPool?: boolean;
-    orchestrationId?: string;
     /**
      * The pipeline associated with this request
      */
@@ -2198,18 +2205,6 @@ export interface TaskAgentJobRequest {
      */
     queueId?: number;
     /**
-     * The date/time this request was queued.
-     */
-    queueTime?: Date;
-    /**
-     * The date/time this request was receieved by an agent.
-     */
-    receiveTime?: Date;
-    /**
-     * ID of the request.
-     */
-    requestId?: number;
-    /**
      * The agent allocated for this request.
      */
     reservedAgent?: TaskAgentReference;
@@ -2227,6 +2222,30 @@ export interface TaskAgentJobRequest {
     serviceOwner?: string;
     statusMessage?: string;
     userDelayed?: boolean;
+}
+
+export interface TaskAgentJobRequestRef {
+    /**
+     * The date/time this request was assigned.
+     */
+    assignTime?: Date;
+    /**
+     * The date/time this request was finished.
+     */
+    finishTime?: Date;
+    orchestrationId?: string;
+    /**
+     * The date/time this request was queued.
+     */
+    queueTime?: Date;
+    /**
+     * The date/time this request was receieved by an agent.
+     */
+    receiveTime?: Date;
+    /**
+     * ID of the request.
+     */
+    requestId?: number;
 }
 
 /**
@@ -2556,6 +2575,10 @@ export enum TaskAgentPoolOptions {
      * Set to true if agents are held for investigation after a TaskAgentJobRequest failure
      */
     PreserveAgentOnJobFailure = 4,
+    /**
+     * Whether this pool is billed per actual usage or not. This is a system-managed property that cannot be controlled by the user. This is a temporary option that will be removed in one of the future releases. **You should never take dependency on this option.**
+     */
+    BilledPerUsage = 8,
 }
 
 export interface TaskAgentPoolReference {
@@ -2667,6 +2690,16 @@ export enum TaskAgentQueueActionFilter {
 }
 
 /**
+ * Restrictions applied to an agent queue
+ */
+export interface TaskAgentQueueRestrictions {
+    /**
+     * The restricted image labels.
+     */
+    restrictedImageLabels?: string[];
+}
+
+/**
  * A reference to an agent.
  */
 export interface TaskAgentReference {
@@ -2755,6 +2788,161 @@ export interface TaskAgentSessionKey {
     value?: number[];
 }
 
+export interface TaskAgentSkuUsage {
+    meterId?: string;
+    skuName?: string;
+    value?: number;
+}
+
+/**
+ * Billing dimensions available for grouping SKU usage results. Values are ordered by scope: project > queue > pipeline.
+ */
+export enum TaskAgentSkuUsageDimension {
+    /**
+     * Group by project (scope identifier GUID).
+     */
+    ScopeIdentifier = 1,
+    /**
+     * Group by agent queue.
+     */
+    QueueId = 2,
+    /**
+     * Group by pipeline definition.
+     */
+    DefinitionId = 3,
+}
+
+/**
+ * A single ranked usage entry for one dimension value within one SKU.
+ */
+export interface TaskAgentSkuUsageRow {
+    /**
+     * The value of the grouped dimension for this row (e.g. a project GUID string, a definition ID string).
+     */
+    dimensionValue?: string;
+    /**
+     * Rank within its SKU (1 = highest usage).
+     */
+    rank?: number;
+    /**
+     * The usage data: MeterId, SkuName, unit, and total value.
+     */
+    usage?: TaskAgentSkuUsage;
+}
+
+/**
+ * Query for SKU usage statistics on an agent cloud pool. Groups billing data by a specified dimension and returns the top N consumers per SKU, ranked by total billed minutes.
+ */
+export interface TaskAgentSkuUsageSummaryQuery {
+    /**
+     * End of the time range (exclusive).
+     */
+    endTimeExclusive?: Date;
+    /**
+     * The billing dimension to group and rank results by.
+     */
+    groupBy?: TaskAgentSkuUsageDimension;
+    /**
+     * Optional: restrict to specific SKUs. Null or empty means all SKUs. When multiple MeterIds are provided, results are ranked independently per SKU.
+     */
+    meterIds?: string[];
+    /**
+     * The pool to query usage for.
+     */
+    poolId?: number;
+    /**
+     * Optional: narrow results to a specific queue before grouping. Only valid when GroupBy is DefinitionId. The queue implicitly identifies the project.
+     */
+    queueId?: number;
+    /**
+     * Optional: narrow results to a specific project before grouping. Typically used when drilling down from pool to project, with GroupBy set to DefinitionId to see pipelines within that project.
+     */
+    scopeIdentifier?: string;
+    /**
+     * Start of the time range (inclusive).
+     */
+    startTimeInclusive?: Date;
+    /**
+     * Maximum results per SKU. Defaults to 5 server-side.
+     */
+    topN?: number;
+}
+
+/**
+ * Result of a SKU usage query. Contains the original query and the ranked usage rows.
+ */
+export interface TaskAgentSkuUsageSummaryResult {
+    /**
+     * Freshness marker on the result: jobs that finished after this moment are not yet reflected in Usages.
+     */
+    lastBilledAt?: Date;
+    /**
+     * The query that produced this result.
+     */
+    query?: TaskAgentSkuUsageSummaryQuery;
+    /**
+     * Ranked usage rows, ordered by MeterId then rank. Each SKU has its own independent top-N ranking.
+     */
+    usages?: TaskAgentSkuUsageRow[];
+}
+
+/**
+ * A single time bucket's total billed minutes for a SKU.
+ */
+export interface TaskAgentSkuUsageTrendPoint {
+    meterId?: string;
+    totalMinutes?: number;
+    usageDate?: Date;
+}
+
+/**
+ * Query for daily SKU usage trend data on an agent cloud pool. Returns one row per day per meter with total billed minutes.
+ */
+export interface TaskAgentSkuUsageTrendQuery {
+    /**
+     * End of the time range (exclusive).
+     */
+    endTimeExclusive?: Date;
+    /**
+     * Optional list of SKU meter IDs to get trend data for. When empty, all meters are returned.
+     */
+    meterIds?: string[];
+    /**
+     * The pool to query usage for.
+     */
+    poolId?: number;
+    /**
+     * Optional: restrict to a specific queue.
+     */
+    queueId?: number;
+    /**
+     * Time bucket size in minutes. 60=hourly, 360=6h, 720=12h, 1440=daily. Defaults to 1440 (daily).
+     */
+    resolutionMinutes?: number;
+    /**
+     * Start of the time range (inclusive).
+     */
+    startTimeInclusive?: Date;
+}
+
+/**
+ * Result of a SKU usage trend query. Contains the original query and the daily usage data points.
+ */
+export interface TaskAgentSkuUsageTrendResult {
+    /**
+     * Freshness marker on the result: jobs that finished after this moment are not yet reflected in Points.
+     */
+    lastBilledAt?: Date;
+    /**
+     * Usage data points, ordered by date ascending. Buckets with no usage are not included.
+     */
+    points?: TaskAgentSkuUsageTrendPoint[];
+    /**
+     * The query that produced this result.
+     */
+    query?: TaskAgentSkuUsageTrendQuery;
+}
+
 export enum TaskAgentStatus {
     Offline = 1,
     Online = 2,
@@ -2776,6 +2964,17 @@ export enum TaskAgentStatusFilter {
      * All deployment targets.
      */
     All = 3,
+}
+
+export interface TaskAgentStatusUpdate {
+    /**
+     * Whether or not the agent is online.
+     */
+    status?: TaskAgentStatus;
+    /**
+     * Date on which the last connectivity status change occurred.
+     */
+    statusChangedOn?: Date;
 }
 
 /**
@@ -2865,6 +3064,7 @@ export interface TaskDefinition {
     definitionType?: string;
     demands?: Demand[];
     deprecated?: boolean;
+    deprecationMessage?: string;
     description?: string;
     disabled?: boolean;
     ecosystem?: string;
@@ -2889,6 +3089,7 @@ export interface TaskDefinition {
     release?: TaskRelease;
     releaseNotes?: string;
     restrictions?: TaskRestrictions;
+    retiredDate?: Date;
     runsOn?: string[];
     satisfies?: string[];
     serverOwned?: boolean;
@@ -3243,6 +3444,10 @@ export interface TaskGroupUpdatePropertiesBase {
      * Comment for this update request
      */
     comment?: string;
+}
+
+export interface TaskHubAccessToken {
+    accessToken?: string;
 }
 
 export interface TaskHubLicenseDetails {
@@ -3912,9 +4117,37 @@ export interface VirtualMachineResourceCreateParameters {
     virtualMachineResource?: VirtualMachineResource;
 }
 
+export interface VirtualMachineResourceMinReference extends EnvironmentReference {
+    agent?: TaskAgentReference;
+}
+
 export interface WorkloadIdentityFederationDetailsData {
     federationIssuer?: string;
     federationSubject?: string;
+}
+
+/**
+ * Represents a reference to a check configuration defined in pipeline YAML. Persisted stage is the resource that contains the check configuration reference.
+ */
+export interface YamlCheckReference {
+    /**
+     * Gets or sets the type of the check configuration reference.
+     */
+    type?: YamlCheckType;
+}
+
+/**
+ * Enumeration of check types for configuration references.
+ */
+export enum YamlCheckType {
+    /**
+     * Unsupported YAML type
+     */
+    None = 0,
+    /**
+     * Production Readiness Check
+     */
+    ProductionReadiness = 1,
 }
 
 export var TypeInfo = {
@@ -4261,6 +4494,8 @@ export var TypeInfo = {
     },
     TaskAgentJobRequest: <any>{
     },
+    TaskAgentJobRequestRef: <any>{
+    },
     TaskAgentJobResultFilter: {
         enumValues: {
             "failed": 1,
@@ -4365,6 +4600,23 @@ export var TypeInfo = {
     },
     TaskAgentSession: <any>{
     },
+    TaskAgentSkuUsageDimension: {
+        enumValues: {
+            "scopeIdentifier": 1,
+            "queueId": 2,
+            "definitionId": 3
+        }
+    },
+    TaskAgentSkuUsageSummaryQuery: <any>{
+    },
+    TaskAgentSkuUsageSummaryResult: <any>{
+    },
+    TaskAgentSkuUsageTrendPoint: <any>{
+    },
+    TaskAgentSkuUsageTrendQuery: <any>{
+    },
+    TaskAgentSkuUsageTrendResult: <any>{
+    },
     TaskAgentStatus: {
         enumValues: {
             "offline": 1,
@@ -4377,6 +4629,8 @@ export var TypeInfo = {
             "online": 2,
             "all": 3
         }
+    },
+    TaskAgentStatusUpdate: <any>{
     },
     TaskAgentUpdate: <any>{
     },
@@ -4513,6 +4767,16 @@ export var TypeInfo = {
     VirtualMachineResource: <any>{
     },
     VirtualMachineResourceCreateParameters: <any>{
+    },
+    VirtualMachineResourceMinReference: <any>{
+    },
+    YamlCheckReference: <any>{
+    },
+    YamlCheckType: {
+        enumValues: {
+            "none": 0,
+            "productionReadiness": 1
+        }
     },
 };
 
@@ -5059,6 +5323,21 @@ TypeInfo.TaskAgentJobRequest.fields = {
     }
 };
 
+TypeInfo.TaskAgentJobRequestRef.fields = {
+    assignTime: {
+        isDate: true,
+    },
+    finishTime: {
+        isDate: true,
+    },
+    queueTime: {
+        isDate: true,
+    },
+    receiveTime: {
+        isDate: true,
+    }
+};
+
 TypeInfo.TaskAgentJobStep.fields = {
     type: {
         enumType: TypeInfo.TaskAgentJobStepType
@@ -5191,6 +5470,64 @@ TypeInfo.TaskAgentSession.fields = {
     }
 };
 
+TypeInfo.TaskAgentSkuUsageSummaryQuery.fields = {
+    endTimeExclusive: {
+        isDate: true,
+    },
+    groupBy: {
+        enumType: TypeInfo.TaskAgentSkuUsageDimension
+    },
+    startTimeInclusive: {
+        isDate: true,
+    }
+};
+
+TypeInfo.TaskAgentSkuUsageSummaryResult.fields = {
+    lastBilledAt: {
+        isDate: true,
+    },
+    query: {
+        typeInfo: TypeInfo.TaskAgentSkuUsageSummaryQuery
+    }
+};
+
+TypeInfo.TaskAgentSkuUsageTrendPoint.fields = {
+    usageDate: {
+        isDate: true,
+    }
+};
+
+TypeInfo.TaskAgentSkuUsageTrendQuery.fields = {
+    endTimeExclusive: {
+        isDate: true,
+    },
+    startTimeInclusive: {
+        isDate: true,
+    }
+};
+
+TypeInfo.TaskAgentSkuUsageTrendResult.fields = {
+    lastBilledAt: {
+        isDate: true,
+    },
+    points: {
+        isArray: true,
+        typeInfo: TypeInfo.TaskAgentSkuUsageTrendPoint
+    },
+    query: {
+        typeInfo: TypeInfo.TaskAgentSkuUsageTrendQuery
+    }
+};
+
+TypeInfo.TaskAgentStatusUpdate.fields = {
+    status: {
+        enumType: TypeInfo.TaskAgentStatus
+    },
+    statusChangedOn: {
+        isDate: true,
+    }
+};
+
 TypeInfo.TaskAgentUpdate.fields = {
     reason: {
         typeInfo: TypeInfo.TaskAgentUpdateReason
@@ -5230,6 +5567,9 @@ TypeInfo.TaskCompletedEvent.fields = {
 TypeInfo.TaskDefinition.fields = {
     restrictions: {
         typeInfo: TypeInfo.TaskRestrictions
+    },
+    retiredDate: {
+        isDate: true,
     }
 };
 
@@ -5242,6 +5582,9 @@ TypeInfo.TaskGroup.fields = {
     },
     restrictions: {
         typeInfo: TypeInfo.TaskRestrictions
+    },
+    retiredDate: {
+        isDate: true,
     }
 };
 
@@ -5427,5 +5770,17 @@ TypeInfo.VirtualMachineResource.fields = {
 TypeInfo.VirtualMachineResourceCreateParameters.fields = {
     virtualMachineResource: {
         typeInfo: TypeInfo.VirtualMachineResource
+    }
+};
+
+TypeInfo.VirtualMachineResourceMinReference.fields = {
+    agent: {
+        typeInfo: TypeInfo.TaskAgentReference
+    }
+};
+
+TypeInfo.YamlCheckReference.fields = {
+    type: {
+        enumType: TypeInfo.YamlCheckType
     }
 };

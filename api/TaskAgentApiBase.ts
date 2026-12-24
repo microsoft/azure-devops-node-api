@@ -123,6 +123,7 @@ export interface ITaskAgentApiBase extends basem.ClientApiBase {
     getAgentCloudRequests(agentCloudId: number): Promise<TaskAgentInterfaces.TaskAgentCloudRequest[]>;
     getResourceLimits(): Promise<TaskAgentInterfaces.ResourceLimit[]>;
     getResourceUsage(parallelismTag?: string, poolIsHosted?: boolean, includeRunningRequests?: boolean): Promise<TaskAgentInterfaces.ResourceUsage>;
+    updateQueueRestrictedImageLabels(restriction: TaskAgentInterfaces.TaskAgentQueueRestrictions, project: string, queueId: number): Promise<TaskAgentInterfaces.TaskAgentQueueRestrictions>;
     getTaskGroupHistory(project: string, taskGroupId: string): Promise<TaskAgentInterfaces.TaskGroupRevision[]>;
     deleteSecureFile(project: string, secureFileId: string): Promise<void>;
     downloadSecureFile(project: string, secureFileId: string, ticket: string, download?: boolean): Promise<NodeJS.ReadableStream>;
@@ -152,6 +153,7 @@ export interface ITaskAgentApiBase extends basem.ClientApiBase {
     undeleteTaskGroup(taskGroup: TaskAgentInterfaces.TaskGroup, project: string): Promise<TaskAgentInterfaces.TaskGroup[]>;
     updateTaskGroup(taskGroup: TaskAgentInterfaces.TaskGroupUpdateParameter, project: string, taskGroupId?: string): Promise<TaskAgentInterfaces.TaskGroup>;
     updateTaskGroupProperties(taskGroupUpdateProperties: TaskAgentInterfaces.TaskGroupUpdatePropertiesBase, project: string, taskGroupId: string, disablePriorVersions?: boolean): Promise<TaskAgentInterfaces.TaskGroup[]>;
+    getTaskGroupsByIds(groupsVersionsMap: { [key: string] : string[]; }, project: string, expand?: boolean): Promise<{ [key: string] : TaskAgentInterfaces.TaskGroup[]; }>;
     deleteTaskDefinition(taskId: string): Promise<void>;
     getTaskContentZip(taskId: string, versionString: string, visibility?: string[], scopeLocal?: boolean): Promise<NodeJS.ReadableStream>;
     getTaskDefinition(taskId: string, versionString: string, visibility?: string[], scopeLocal?: boolean): Promise<TaskAgentInterfaces.TaskDefinition>;
@@ -212,10 +214,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -251,10 +255,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -290,10 +296,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -326,10 +334,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -367,10 +377,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -405,10 +417,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentCloudType,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -459,11 +473,16 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 let ret = this.formatResponse(res.result,
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJobRequest,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -504,10 +523,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJobRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -547,10 +568,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgent,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -591,10 +614,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -651,10 +676,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgent,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -714,10 +741,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgent,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -760,10 +789,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgent,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -806,10 +837,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgent,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -844,10 +877,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -882,10 +917,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -926,10 +963,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -969,10 +1008,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1013,10 +1054,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1067,10 +1110,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1129,11 +1174,16 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 let ret = this.formatResponse(res.result,
                                               TaskAgentInterfaces.TypeInfo.DeploymentGroup,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1176,10 +1226,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1229,11 +1281,16 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 let ret = this.formatResponse(res.result,
                                               TaskAgentInterfaces.TypeInfo.DeploymentGroupMetrics,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1285,10 +1342,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJobRequest,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1337,10 +1396,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJobRequest,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1379,10 +1440,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1420,10 +1483,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1471,10 +1536,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentPoolSummary,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1528,10 +1595,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJobRequest,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1588,10 +1657,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJobRequest,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1632,10 +1703,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1672,10 +1745,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1725,11 +1800,16 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 let ret = this.formatResponse(res.result,
                                               TaskAgentInterfaces.TypeInfo.EnvironmentDeploymentExecutionRecord,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1769,10 +1849,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.EnvironmentInstance,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1813,10 +1895,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1864,10 +1948,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.EnvironmentInstance,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1917,11 +2003,16 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 let ret = this.formatResponse(res.result,
                                               TaskAgentInterfaces.TypeInfo.EnvironmentInstance,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1964,10 +2055,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.EnvironmentInstance,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2013,10 +2106,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2054,10 +2149,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2092,10 +2189,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2150,10 +2249,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2199,10 +2300,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJobRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2250,11 +2353,16 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 let ret = this.formatResponse(res.result,
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJobRequest,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2303,10 +2411,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJobRequest,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2352,10 +2462,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJobRequest,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2404,10 +2516,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJobRequest,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2445,10 +2559,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJobRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2502,10 +2618,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJobRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2546,10 +2664,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.KubernetesResource,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2591,10 +2711,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2636,10 +2758,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.KubernetesResource,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2678,10 +2802,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2719,10 +2845,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachineGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2761,10 +2889,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2810,10 +2940,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachineGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2859,10 +2991,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachineGroup,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2903,10 +3037,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachineGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2952,10 +3088,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2996,10 +3134,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3040,10 +3180,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3085,10 +3227,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3137,10 +3281,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3192,10 +3338,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3239,10 +3387,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3286,10 +3436,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3330,10 +3482,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3371,10 +3525,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentPoolMaintenanceDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3413,10 +3569,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3455,10 +3613,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentPoolMaintenanceDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3494,10 +3654,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentPoolMaintenanceDefinition,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3538,10 +3700,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentPoolMaintenanceDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3580,10 +3744,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3622,10 +3788,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentPoolMaintenanceJob,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3660,6 +3828,7 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3702,10 +3871,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentPoolMaintenanceJob,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3743,10 +3914,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentPoolMaintenanceJob,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3787,10 +3960,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentPoolMaintenanceJob,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3839,10 +4014,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3891,10 +4068,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3940,10 +4119,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3979,10 +4160,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4030,10 +4213,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4075,10 +4260,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.PackageMetadata,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4124,10 +4311,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.PackageMetadata,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4159,6 +4348,7 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4201,10 +4391,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4245,10 +4437,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4285,10 +4479,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentPool,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4326,10 +4522,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4377,10 +4575,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentPool,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4431,10 +4631,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentPool,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4482,10 +4684,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentPool,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4525,10 +4729,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentPool,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4575,10 +4781,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentQueue,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4616,10 +4824,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4660,10 +4870,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4711,10 +4923,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentQueue,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4762,10 +4976,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentQueue,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4816,10 +5032,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentQueue,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4870,10 +5088,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentQueue,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4924,10 +5144,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentQueue,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4963,10 +5185,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentCloudRequest,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4999,10 +5223,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5048,10 +5274,60 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.ResourceUsage,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Update the restricted image labels for an agent queue.
+     * 
+     * @param {TaskAgentInterfaces.TaskAgentQueueRestrictions} restriction - The restricted image labels wrapper
+     * @param {string} project - Project ID or project name
+     * @param {number} queueId - The agent queue to update
+     */
+    public async updateQueueRestrictedImageLabels(
+        restriction: TaskAgentInterfaces.TaskAgentQueueRestrictions,
+        project: string,
+        queueId: number
+        ): Promise<TaskAgentInterfaces.TaskAgentQueueRestrictions> {
+
+        return new Promise<TaskAgentInterfaces.TaskAgentQueueRestrictions>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                queueId: queueId
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "distributedtask",
+                    "03b3a17e-79a8-4745-9c9b-4d4ecb44978f",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<TaskAgentInterfaces.TaskAgentQueueRestrictions>;
+                res = await this.rest.replace<TaskAgentInterfaces.TaskAgentQueueRestrictions>(url, restriction, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5090,10 +5366,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskGroupRevision,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5134,10 +5412,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5187,6 +5467,7 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5237,10 +5518,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.SecureFile,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5291,10 +5574,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.SecureFile,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5348,10 +5633,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.SecureFile,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5405,10 +5692,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.SecureFile,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5455,10 +5744,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.SecureFile,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5501,10 +5792,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.SecureFile,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5544,10 +5837,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.SecureFile,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5609,6 +5904,7 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5646,10 +5942,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgentSession,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5688,10 +5986,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5734,10 +6034,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5781,10 +6083,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5835,10 +6139,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5912,11 +6218,16 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 let ret = this.formatResponse(res.result,
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5962,10 +6273,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6011,10 +6324,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6057,10 +6372,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.DeploymentMachine,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6100,10 +6417,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6151,10 +6470,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6208,10 +6529,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6256,6 +6579,7 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6318,10 +6642,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskGroup,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6369,10 +6695,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskGroup,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6410,10 +6738,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskGroup,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6456,10 +6786,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6507,10 +6839,64 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskGroup,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Get task groups by their IDs and version specs.
+     * 
+     * @param {{ [key: string] : string[]; }} groupsVersionsMap - Group ID to versions map.
+     * @param {string} project - Project ID or project name
+     * @param {boolean} expand - The properties that should be expanded. example $expand=Tasks will expand nested task groups.
+     */
+    public async getTaskGroupsByIds(
+        groupsVersionsMap: { [key: string] : string[]; },
+        project: string,
+        expand?: boolean
+        ): Promise<{ [key: string] : TaskAgentInterfaces.TaskGroup[]; }> {
+
+        return new Promise<{ [key: string] : TaskAgentInterfaces.TaskGroup[]; }>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project
+            };
+
+            let queryValues: any = {
+                '$expand': expand,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "distributedtask",
+                    "7abe49bc-6acb-41ca-ad17-9d738ba6601f",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<{ [key: string] : TaskAgentInterfaces.TaskGroup[]; }>;
+                res = await this.rest.create<{ [key: string] : TaskAgentInterfaces.TaskGroup[]; }>(url, groupsVersionsMap, options);
+
+                let ret = this.formatResponse(res.result,
+                                              TaskAgentInterfaces.TypeInfo.TaskGroup,
+                                              true);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6546,10 +6932,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6597,6 +6985,7 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6648,10 +7037,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6700,10 +7091,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskDefinition,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6752,10 +7145,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgent,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6796,10 +7191,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.TaskAgent,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6836,10 +7233,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.VariableGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6887,10 +7286,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6937,10 +7338,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6980,10 +7383,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.VariableGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7024,10 +7429,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.VariableGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7084,10 +7491,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.VariableGroup,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7138,10 +7547,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.VariableGroup,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7182,10 +7593,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.VirtualMachineGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7227,10 +7640,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7272,10 +7687,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.VirtualMachineGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7316,10 +7733,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.VirtualMachineGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7379,11 +7798,16 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                 let ret = this.formatResponse(res.result,
                                               TaskAgentInterfaces.TypeInfo.VirtualMachine,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7427,10 +7851,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               TaskAgentInterfaces.TypeInfo.VirtualMachine,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7488,10 +7914,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7524,10 +7952,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -7569,10 +7999,12 @@ export class TaskAgentApiBase extends basem.ClientApiBase implements ITaskAgentA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

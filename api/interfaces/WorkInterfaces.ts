@@ -632,6 +632,7 @@ export interface Member {
 export interface ParentChildWIMap {
     childWorkItemIds?: number[];
     id?: number;
+    teamProject?: string;
     title?: string;
     workItemTypeName?: string;
 }
@@ -1467,6 +1468,8 @@ export var TypeInfo = {
             "allPermissions": 15
         }
     },
+    PredefinedQuery: <any>{
+    },
     TeamCapacity: <any>{
     },
     TeamIterationAttributes: <any>{
@@ -1676,6 +1679,13 @@ TypeInfo.PlanMetadata.fields = {
     },
     userPermissions: {
         enumType: TypeInfo.PlanUserPermissions
+    }
+};
+
+TypeInfo.PredefinedQuery.fields = {
+    results: {
+        isArray: true,
+        typeInfo: WorkItemTrackingInterfaces.TypeInfo.WorkItem
     }
 };
 

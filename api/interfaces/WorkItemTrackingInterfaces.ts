@@ -156,6 +156,30 @@ export interface AttachmentReference {
 }
 
 /**
+ * Describes a request to download a set of a work item's attachments as a single bundle.
+ */
+export interface AttachmentsBundleRequest {
+    /**
+     * The ids of the attachments to include in the bundle. Each must reference an attachment on the target work item's Attachments tab. The maximum number allowed per request is enforced by the server.
+     */
+    attachmentIds?: string[];
+    /**
+     * The format of the bundle.
+     */
+    format?: BundleFormat;
+}
+
+/**
+ * The format used to bundle a set of work item attachments for download.
+ */
+export enum BundleFormat {
+    /**
+     * A ZIP archive (application/zip). This is the default when no format is specified.
+     */
+    Zip = 0,
+}
+
+/**
  * Flag to control error policy in a batch classification nodes get request.
  */
 export enum ClassificationNodesErrorPolicy {
@@ -605,6 +629,66 @@ export enum GetFieldsExpand {
 }
 
 /**
+ * Request model for creating a new GitHub connection. Requires a pre-existing ServiceEndpoint (use the ServiceEndpoint API to create one first).
+ */
+export interface GitHubConnectionCreateRequest {
+    /**
+     * List of GitHub repository URLs to include in the connection. Example: ["https://github.com/owner/repo1", "https://github.com/owner/repo2"]
+     */
+    gitHubRepositoryUrls: GitHubConnectionRepoModel[];
+    /**
+     * A fine-grained GH User Token with write access to repositories being added to the connection.
+     */
+    gitHubUserToken?: string;
+    /**
+     * The ID of an existing service endpoint to use for authentication. Create the ServiceEndpoint first using the ServiceEndpoint API with InstallationToken scheme for Boards connections.
+     */
+    serviceEndpointId: string;
+}
+
+/**
+ * Response model for GitHub connection creation
+ */
+export interface GitHubConnectionCreateResponse {
+    /**
+     * The created GitHub connection
+     */
+    connection?: GitHubConnectionModel;
+    /**
+     * Results for each repository that was attempted to be added to the connection. Includes repository URL and any error messages.
+     */
+    repositoryResults?: GitHubConnectionRepoModel[];
+    /**
+     * The ID of the ServiceEndpoint that was used for this connection
+     */
+    serviceEndpointId?: string;
+}
+
+/**
+ * Request model for replacing the personal access token of an existing GitHub connection, so that a rotated token does not require deleting and recreating the connection.
+ */
+export interface GitHubConnectionCredentialUpdateRequest {
+    /**
+     * The replacement personal access token. It must belong to the same GitHub account the connection was created with, and may be at most 512 characters.
+     */
+    accessToken: string;
+}
+
+/**
+ * Result of replacing the credentials of an existing GitHub connection.
+ */
+export interface GitHubConnectionCredentialUpdateResponse {
+    /**
+     * The connection after its credentials were replaced.
+     */
+    connection?: GitHubConnectionModel;
+    /**
+     * Set when the token was replaced but something about the rotation is worth telling the user, such as the connection's status not being refreshed afterwards. Null when there is nothing to report. The rotation succeeded either way.
+     */
+    warningMessage?: string;
+}
+
+/**
  * Describes Github connection.
  */
 export interface GitHubConnectionModel {
@@ -653,6 +737,10 @@ export interface GitHubConnectionReposBatchRequest {
      */
     gitHubRepositoryUrls?: GitHubConnectionRepoModel[];
     /**
+     * Optional GitHub access token used to authenticate provisioning for the add and remove operations. Add also requires admin access to the repos.
+     */
+    gitHubUserToken?: string;
+    /**
      * Operation type (f. e. add, remove)
      */
     operationType?: string;
@@ -670,6 +758,20 @@ export interface IdentityReference extends VSSInterfaces.IdentityRef {
      * Legacy back-compat property. This has been the WIT specific value from Constants. Will be hidden (but exists) on the client unless they are targeting the newest version
      */
     name?: string;
+}
+
+/**
+ * Format for multiline field selected by the last edit user.
+ */
+export enum LargeTextCustomHtmlFormat {
+    /**
+     * Markdown format for text content.
+     */
+    Markdown = 0,
+    /**
+     * HTML format for text content.
+     */
+    Html = 1,
 }
 
 /**
@@ -1223,6 +1325,10 @@ export interface WorkItem extends WorkItemTrackingResource {
      * The work item ID.
      */
     id?: number;
+    /**
+     * Dictionary describing the Format for multiline fields selected by the last edit user.
+     */
+    multilineFieldsFormat?: { [key: string] : LargeTextCustomHtmlFormat; };
     /**
      * Relations of the work item.
      */
@@ -2234,6 +2340,13 @@ export var TypeInfo = {
     },
     AccountWorkWorkItemModel: <any>{
     },
+    AttachmentsBundleRequest: <any>{
+    },
+    BundleFormat: {
+        enumValues: {
+            "zip": 0
+        }
+    },
     ClassificationNodesErrorPolicy: {
         enumValues: {
             "fail": 1,
@@ -2313,6 +2426,12 @@ export var TypeInfo = {
             "none": 0,
             "extensionFields": 1,
             "includeDeleted": 2
+        }
+    },
+    LargeTextCustomHtmlFormat: {
+        enumValues: {
+            "markdown": 0,
+            "html": 1
         }
     },
     LinkQueryMode: {
@@ -2410,6 +2529,8 @@ export var TypeInfo = {
             "iterations": 1
         }
     },
+    WorkItem: <any>{
+    },
     WorkItemBatchGetRequest: <any>{
     },
     WorkItemClassificationNode: <any>{
@@ -2417,6 +2538,10 @@ export var TypeInfo = {
     WorkItemComment: <any>{
     },
     WorkItemComments: <any>{
+    },
+    WorkItemDelete: <any>{
+    },
+    WorkItemDeleteBatch: <any>{
     },
     WorkItemErrorPolicy: {
         enumValues: {
@@ -2519,6 +2644,12 @@ TypeInfo.AccountRecentMentionWorkItemModel.fields = {
 TypeInfo.AccountWorkWorkItemModel.fields = {
     changedDate: {
         isDate: true,
+    }
+};
+
+TypeInfo.AttachmentsBundleRequest.fields = {
+    format: {
+        enumType: TypeInfo.BundleFormat
     }
 };
 
@@ -2625,6 +2756,13 @@ TypeInfo.QueryHierarchyItemsResult.fields = {
     }
 };
 
+TypeInfo.WorkItem.fields = {
+    multilineFieldsFormat: {
+        isDictionary: true,
+        dictionaryValueEnumType: TypeInfo.LargeTextCustomHtmlFormat
+    }
+};
+
 TypeInfo.WorkItemBatchGetRequest.fields = {
     $expand: {
         enumType: TypeInfo.WorkItemExpand
@@ -2660,6 +2798,19 @@ TypeInfo.WorkItemComments.fields = {
     comments: {
         isArray: true,
         typeInfo: TypeInfo.WorkItemComment
+    }
+};
+
+TypeInfo.WorkItemDelete.fields = {
+    resource: {
+        typeInfo: TypeInfo.WorkItem
+    }
+};
+
+TypeInfo.WorkItemDeleteBatch.fields = {
+    results: {
+        isArray: true,
+        typeInfo: TypeInfo.WorkItemDelete
     }
 };
 

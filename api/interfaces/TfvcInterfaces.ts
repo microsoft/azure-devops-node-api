@@ -68,6 +68,17 @@ export interface FileContentMetadata {
     vsLink?: string;
 }
 
+export enum GitObjectType {
+    Bad = 0,
+    Commit = 1,
+    Tree = 2,
+    Blob = 3,
+    Tag = 4,
+    Ext2 = 5,
+    OfsDelta = 6,
+    RefDelta = 7,
+}
+
 export interface GitRepository {
     _links?: any;
     /**
@@ -119,6 +130,40 @@ export interface GitRepositoryRef {
     url?: string;
 }
 
+/**
+ * State of the status.
+ */
+export enum GitStatusState {
+    /**
+     * Status state not set. Default state.
+     */
+    NotSet = 0,
+    /**
+     * Status pending.
+     */
+    Pending = 1,
+    /**
+     * Status succeeded.
+     */
+    Succeeded = 2,
+    /**
+     * Status failed.
+     */
+    Failed = 3,
+    /**
+     * Status with an error.
+     */
+    Error = 4,
+    /**
+     * Status is not applicable to the target object.
+     */
+    NotApplicable = 5,
+    /**
+     * Status Partially Succeeded, build finished with warnings.
+     */
+    PartiallySucceeded = 6,
+}
+
 export interface ItemContent {
     content?: string;
     contentType?: ItemContentType;
@@ -137,6 +182,62 @@ export interface ItemModel {
     isSymLink?: boolean;
     path?: string;
     url?: string;
+}
+
+/**
+ * The status of a pull request merge.
+ */
+export enum PullRequestAsyncStatus {
+    /**
+     * Status is not set. Default state.
+     */
+    NotSet = 0,
+    /**
+     * Pull request merge is queued.
+     */
+    Queued = 1,
+    /**
+     * Pull request merge failed due to conflicts.
+     */
+    Conflicts = 2,
+    /**
+     * Pull request merge succeeded.
+     */
+    Succeeded = 3,
+    /**
+     * Pull request merge rejected by policy.
+     */
+    RejectedByPolicy = 4,
+    /**
+     * Pull request merge failed.
+     */
+    Failure = 5,
+}
+
+/**
+ * Status of a pull request.
+ */
+export enum PullRequestStatus {
+    /**
+     * Status not set. Default state.
+     */
+    NotSet = 0,
+    /**
+     * Pull request is active.
+     */
+    Active = 1,
+    /**
+     * Pull request is abandoned.
+     */
+    Abandoned = 2,
+    /**
+     * Pull request is completed.
+     */
+    Completed = 3,
+    /**
+     * Used in pull request search criteria to include all statuses.
+     */
+    All = 4,
 }
 
 /**
@@ -783,9 +884,32 @@ export enum VersionControlRecursionType {
 export var TypeInfo = {
     Change: <any>{
     },
+    GitObjectType: {
+        enumValues: {
+            "bad": 0,
+            "commit": 1,
+            "tree": 2,
+            "blob": 3,
+            "tag": 4,
+            "ext2": 5,
+            "ofsDelta": 6,
+            "refDelta": 7
+        }
+    },
     GitRepository: <any>{
     },
     GitRepositoryRef: <any>{
+    },
+    GitStatusState: {
+        enumValues: {
+            "notSet": 0,
+            "pending": 1,
+            "succeeded": 2,
+            "failed": 3,
+            "error": 4,
+            "notApplicable": 5,
+            "partiallySucceeded": 6
+        }
     },
     ItemContent: <any>{
     },
@@ -793,6 +917,25 @@ export var TypeInfo = {
         enumValues: {
             "rawText": 0,
             "base64Encoded": 1
+        }
+    },
+    PullRequestAsyncStatus: {
+        enumValues: {
+            "notSet": 0,
+            "queued": 1,
+            "conflicts": 2,
+            "succeeded": 3,
+            "rejectedByPolicy": 4,
+            "failure": 5
+        }
+    },
+    PullRequestStatus: {
+        enumValues: {
+            "notSet": 0,
+            "active": 1,
+            "abandoned": 2,
+            "completed": 3,
+            "all": 4
         }
     },
     TfvcBranch: <any>{

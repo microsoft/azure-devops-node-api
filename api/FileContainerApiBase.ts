@@ -70,10 +70,12 @@ export class FileContainerApiBase extends basem.ClientApiBase implements IFileCo
                                               FileContainerInterfaces.TypeInfo.FileContainerItem,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -124,10 +126,12 @@ export class FileContainerApiBase extends basem.ClientApiBase implements IFileCo
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -172,10 +176,12 @@ export class FileContainerApiBase extends basem.ClientApiBase implements IFileCo
                                               FileContainerInterfaces.TypeInfo.FileContainer,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -250,10 +256,12 @@ export class FileContainerApiBase extends basem.ClientApiBase implements IFileCo
                                               FileContainerInterfaces.TypeInfo.FileContainerItem,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

@@ -32,6 +32,7 @@ export interface ITaskApi extends basem.ClientApiBase {
     createLog(log: TaskAgentInterfaces.TaskLog, scopeIdentifier: string, hubName: string, planId: string): Promise<TaskAgentInterfaces.TaskLog>;
     getLog(scopeIdentifier: string, hubName: string, planId: string, logId: number, startLine?: number, endLine?: number): Promise<string[]>;
     getLogs(scopeIdentifier: string, hubName: string, planId: string): Promise<TaskAgentInterfaces.TaskLog[]>;
+    logIssue(scopeIdentifier: string, hubName: string, planId: string, recordId: string, issueType: TaskAgentInterfaces.IssueType, message: string): Promise<void>;
     getPlanGroupsQueueMetrics(scopeIdentifier: string, hubName: string): Promise<TaskAgentInterfaces.TaskOrchestrationPlanGroupsQueueMetrics[]>;
     createOidcToken(claims: { [key: string] : string; }, scopeIdentifier: string, hubName: string, planId: string, jobId: string, serviceConnectionId?: string): Promise<TaskAgentInterfaces.TaskHubOidcToken>;
     getQueuedPlanGroups(scopeIdentifier: string, hubName: string, statusFilter?: TaskAgentInterfaces.PlanGroupStatus, count?: number): Promise<TaskAgentInterfaces.TaskOrchestrationQueuedPlanGroup[]>;
@@ -89,10 +90,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TaskAttachment,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -157,6 +160,7 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -226,10 +230,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TaskAttachment,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -283,10 +289,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TaskAttachment,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -336,6 +344,7 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -386,10 +395,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TaskAttachment,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -441,10 +452,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -511,10 +524,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -556,10 +571,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TaskAgentJob,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -596,7 +613,7 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
 
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.1",
+                    "7.2-preview.2",
                     "distributedtask",
                     "46f5667d-263a-4684-91b1-dff7fdcf64e2",
                     routeValues);
@@ -617,6 +634,7 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                 resolve(ret);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -660,7 +678,7 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
             
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.1",
+                    "7.2-preview.2",
                     "distributedtask",
                     "46f5667d-263a-4684-91b1-dff7fdcf64e2",
                     routeValues,
@@ -677,10 +695,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TaskLog,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -710,7 +730,7 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
 
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.1",
+                    "7.2-preview.2",
                     "distributedtask",
                     "46f5667d-263a-4684-91b1-dff7fdcf64e2",
                     routeValues);
@@ -726,10 +746,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TaskLog,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -767,7 +789,7 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
             
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.1",
+                    "7.2-preview.2",
                     "distributedtask",
                     "46f5667d-263a-4684-91b1-dff7fdcf64e2",
                     routeValues,
@@ -784,10 +806,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -813,7 +837,7 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
 
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.1",
+                    "7.2-preview.2",
                     "distributedtask",
                     "46f5667d-263a-4684-91b1-dff7fdcf64e2",
                     routeValues);
@@ -829,10 +853,83 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TaskLog,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Adds an issue (error or warning) to a timeline record of a pipeline run's execution plan so it surfaces in the run's Issues view.
+     * 
+     * @param {string} scopeIdentifier - The project GUID to scope the request
+     * @param {string} hubName - The name of the server hub. Common examples: "build", "rm", "checks"
+     * @param {string} planId - The ID of the orchestration plan that owns the timeline.
+     * @param {string} recordId - The ID of the timeline record (job or task) the issue is attached to.
+     * @param {TaskAgentInterfaces.IssueType} issueType - The kind of issue to log (Error or Warning).
+     * @param {string} message - The human-readable issue message displayed to the user.
+     */
+    public async logIssue(
+        scopeIdentifier: string,
+        hubName: string,
+        planId: string,
+        recordId: string,
+        issueType: TaskAgentInterfaces.IssueType,
+        message: string
+        ): Promise<void> {
+        if (recordId == null) {
+            throw new TypeError('recordId can not be null or undefined');
+        }
+        if (issueType == null) {
+            throw new TypeError('issueType can not be null or undefined');
+        }
+        if (message == null) {
+            throw new TypeError('message can not be null or undefined');
+        }
+
+        return new Promise<void>(async (resolve, reject) => {
+            let routeValues: any = {
+                scopeIdentifier: scopeIdentifier,
+                hubName: hubName,
+                planId: planId
+            };
+
+            let queryValues: any = {
+                recordId: recordId,
+                issueType: issueType,
+                message: message,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.2",
+                    "distributedtask",
+                    "46f5667d-263a-4684-91b1-dff7fdcf64e2",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<void>;
+                res = await this.rest.create<void>(url, null, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -871,10 +968,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TaskOrchestrationPlanGroupsQueueMetrics,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -928,10 +1027,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -980,10 +1081,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TaskOrchestrationQueuedPlanGroup,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1025,10 +1128,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TaskOrchestrationQueuedPlanGroup,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1070,10 +1175,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TaskOrchestrationPlan,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1125,10 +1232,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TimelineRecord,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1177,10 +1286,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.TimelineRecord,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1224,10 +1335,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.Timeline,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1272,10 +1385,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1330,10 +1445,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.Timeline,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1375,10 +1492,12 @@ export class TaskApi extends basem.ClientApiBase implements ITaskApi {
                                               TaskAgentInterfaces.TypeInfo.Timeline,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

@@ -21,6 +21,7 @@ export interface IExtensionManagementApi extends basem.ClientApiBase {
     getAcquisitionOptions(itemId: string, testCommerce?: boolean, isFreeOrTrialInstall?: boolean, isAccountOwner?: boolean, isLinked?: boolean, isConnectedServer?: boolean, isBuyOperationValid?: boolean): Promise<ExtensionManagementInterfaces.AcquisitionOptions>;
     requestAcquisition(acquisitionRequest: ExtensionManagementInterfaces.ExtensionAcquisitionRequest): Promise<ExtensionManagementInterfaces.ExtensionAcquisitionRequest>;
     getAuditLog(publisherName: string, extensionName: string): Promise<ExtensionManagementInterfaces.ExtensionAuditLog>;
+    getAuthorization(publisherName: string, extensionName: string, registrationId: string): Promise<ExtensionManagementInterfaces.ExtensionAuthorization>;
     registerAuthorization(publisherName: string, extensionName: string, registrationId: string): Promise<ExtensionManagementInterfaces.ExtensionAuthorization>;
     createDocumentByName(doc: any, publisherName: string, extensionName: string, scopeType: string, scopeValue: string, collectionName: string): Promise<any>;
     deleteDocumentByName(publisherName: string, extensionName: string, scopeType: string, scopeValue: string, collectionName: string, documentId: string): Promise<void>;
@@ -109,10 +110,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               ExtensionManagementInterfaces.TypeInfo.AcquisitionOptions,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -147,10 +150,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               ExtensionManagementInterfaces.TypeInfo.ExtensionAcquisitionRequest,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -189,10 +194,59 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               ExtensionManagementInterfaces.TypeInfo.ExtensionAuditLog,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * @param {string} publisherName
+     * @param {string} extensionName
+     * @param {string} registrationId
+     */
+    public async getAuthorization(
+        publisherName: string,
+        extensionName: string,
+        registrationId: string
+        ): Promise<ExtensionManagementInterfaces.ExtensionAuthorization> {
+
+        return new Promise<ExtensionManagementInterfaces.ExtensionAuthorization>(async (resolve, reject) => {
+            let routeValues: any = {
+                publisherName: publisherName,
+                extensionName: extensionName,
+                registrationId: registrationId
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "ExtensionManagement",
+                    "f21cfc80-d2d2-4248-98bb-7820c74c4606",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<ExtensionManagementInterfaces.ExtensionAuthorization>;
+                res = await this.rest.get<ExtensionManagementInterfaces.ExtensionAuthorization>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -234,10 +288,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -287,10 +343,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -341,10 +399,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -395,10 +455,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -446,10 +508,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -499,10 +563,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -552,10 +618,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -598,10 +666,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -652,10 +722,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               ExtensionManagementInterfaces.TypeInfo.ExtensionState,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -690,10 +762,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               ExtensionManagementInterfaces.TypeInfo.InstalledExtension,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -744,10 +818,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               ExtensionManagementInterfaces.TypeInfo.InstalledExtension,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -784,10 +860,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               ExtensionManagementInterfaces.TypeInfo.InstalledExtension,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -835,10 +913,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               ExtensionManagementInterfaces.TypeInfo.InstalledExtension,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -882,10 +962,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               ExtensionManagementInterfaces.TypeInfo.InstalledExtension,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -936,10 +1018,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -975,10 +1059,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               GalleryInterfaces.TypeInfo.UserExtensionPolicy,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1032,10 +1118,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1068,10 +1156,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               ExtensionManagementInterfaces.TypeInfo.RequestedExtension,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1122,10 +1212,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1164,10 +1256,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1208,10 +1302,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               ExtensionManagementInterfaces.TypeInfo.RequestedExtension,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1244,10 +1340,12 @@ export class ExtensionManagementApi extends basem.ClientApiBase implements IExte
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

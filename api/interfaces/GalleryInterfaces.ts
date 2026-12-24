@@ -292,6 +292,17 @@ export interface CustomerSupportRequest {
     sourceLink?: string;
 }
 
+/**
+ * Identifying information for a replacement extension recommended when an extension is deprecated.
+ */
+export interface DeprecationReplacementExtension {
+    displayName?: string;
+    /**
+     * Fully-qualified name ("publisherName.extensionName") of the replacement extension. This is the same identifier accepted by the extension query Name filter, so a client can pass it straight back to look the replacement up. Projected from PublisherName and ExtensionName, and omitted from the payload when either is missing.
+     */
+    name?: string;
+}
+
 export enum DraftPatchOperation {
     Publish = 1,
     Cancel = 2,
@@ -456,6 +467,28 @@ export enum ExtensionDeploymentTechnology {
     ReferralLink = 4,
 }
 
+/**
+ * Describes the deprecation state of an extension. Presence of this object on a PublishedExtension indicates the extension is deprecated.
+ */
+export interface ExtensionDeprecation {
+    /**
+     * Optional publisher-provided message shown to users of the deprecated extension.
+     */
+    customMessage?: string;
+    /**
+     * Date on which the deprecation takes (or took) effect.
+     */
+    effectiveFromDate?: Date;
+    /**
+     * Visual Studio product version (major.minor) at or after which the extension is considered deprecated. Null when the deprecation applies regardless of client version.
+     */
+    effectiveFromProductVersion?: string;
+    /**
+     * Recommended replacement extension. Only surfaced when the replacement is a public, validated, non-deleted extension in the same product family as this one.
+     */
+    replacementExtension?: DeprecationReplacementExtension;
+}
+
 export interface ExtensionDraft {
     assets?: ExtensionDraftAsset[];
     createdDate?: Date;
@@ -471,6 +504,10 @@ export interface ExtensionDraft {
 }
 
 export interface ExtensionDraftAsset extends ExtensionFile {
+    /**
+     * Asset is part of the payload (VSIX)
+     */
+    isPayloadAsset?: boolean;
 }
 
 export interface ExtensionDraftPatch {
@@ -850,9 +887,21 @@ export enum ExtensionQueryFlags {
      */
     IncludeNameConflictInfo = 32768,
     /**
-     * When retrieving versions from a query, return the details with both latest prelease and stable version of the extensions that matched, if not prelease version, only return stable version. This is useful when the caller doesn't need all the published versions. It will save a significant size in the returned payload.
+     * When retrieving versions from a query, return the details with both latest prerelease and stable version of the extensions that matched, if not prerelease version, only return stable version. This is useful when the caller doesn't need all the published versions. It will save a significant size in the returned payload.
      */
     IncludeLatestPrereleaseAndStableVersionOnly = 65536,
+    /**
+     * Include deleted extensions in the result set, and usage is only internal.
+     */
+    IncludeDeleted = 131072,
+    /**
+     * VS extensions define an "API Version" as the min version of VS that the extension supports. This is relevant for multiple payloads per entry with VS extensions, where the VS IDE wants to prioritize matching the closest VS API version over the latest extension version. With this flag set, newest extension version is the second dimension used for sorting.
+     */
+    PreferLatestVsApiVersion = 262144,
+    /**
+     * Include the deprecation details for the extension (effective date, effective client version, recommended replacement and custom message). Usage is only internal: the Gallery service injects this flag server-side (gated by a feature flag) so that clients receive deprecation information without changing their requests.
+     */
+    IncludeDeprecation = 524288,
     /**
      * AllAttributes is designed to be a mask that defines all sub-elements of the extension should be returned.  NOTE: This is not actually All flags. This is now locked to the set defined since changing this enum would be a breaking change and would change the behavior of anyone using it. Try not to use this value when making calls to the service, instead be explicit about the options required.
      */
@@ -930,9 +979,65 @@ export enum ExtensionVersionFlags {
      */
     Validated = 1,
     /**
-     * The Prerelease flag for a version means the extension version is prerelease. This flag is runtime only. We need backfill this flag to database in the future, here is a tracking task: https://dev.azure.com/mseng/AzureDevOps/_workitems/edit/2234733
+     * The Prerelease flag for a version means the extension version is prerelease. This flag is runtime only.
      */
     Prerelease = 2,
+    /**
+     * This version has been deleted.
+     */
+    Deleted = 4,
+    /**
+     * Reserved for Private Marketplace
+     */
+    Blocked = 1073741824,
+}
+
+/**
+ * Defines which federated credentials can operate on behalf of a user. The policy is used to evaluate an incoming federated credential and define what actions can be taken on behalf of the user. A policy is scoped to a single publisher; the exchanged credential inherits the creator's role on that publisher.
+ */
+export interface FederatedCredentialPolicy {
+    /**
+     * When this entity was first created. The timestamp is in UTC.
+     */
+    created?: Date;
+    /**
+     * The ADO identity that created this policy. The exchanged credential will act as this identity, inheriting their role on the publisher (Owner, Contributor).
+     */
+    createdByIdentityId?: string;
+    /**
+     * A JSON object used to evaluate whether a token matches a user-provided pattern. Some criteria may be implied by the Type and may not be explicitly stated here.
+     */
+    criteria?: string;
+    /**
+     * The unique key for this federated credential policy. Generated by the database.
+     */
+    key?: number;
+    /**
+     * When this policy was last evaluated against an external credential and it matched. The timestamp is in UTC. Null until the first match.
+     */
+    lastMatched?: Date;
+    /**
+     * An optional human-readable label for this policy (e.g., "Release workflow"). Not used when matching credentials.
+     */
+    policyName?: string;
+    /**
+     * The publisher that this policy grants access to. The exchanged credential will be scoped to this publisher. Used to look up trust policies when a token exchange request arrives.
+     */
+    publisherId?: string;
+    /**
+     * A type enum determining how the Criteria field should be interpreted.
+     */
+    type?: FederatedCredentialType;
+}
+
+/**
+ * The types of federated credentials criteria that can be used to validate external credentials. This enum is used for the Type property and is persisted as the integer TypeKey column on the federated credential tables (the column name ends in "Key" to allow normalizing into its own table later).
+ */
+export enum FederatedCredentialType {
+    /**
+     * A federated credential from a GitHub Actions workflow, using GitHub's OIDC provider (issuer: https://token.actions.githubusercontent.com).
+     */
+    GitHubActions = 0,
 }
 
 /**
@@ -1054,6 +1159,10 @@ export interface ProductCategory {
 export interface PublishedExtension {
     categories?: string[];
     deploymentType?: ExtensionDeploymentTechnology;
+    /**
+     * Deprecation state of the extension. Null when the extension is not deprecated.
+     */
+    deprecation?: ExtensionDeprecation;
     displayName?: string;
     extensionId?: string;
     extensionName?: string;
@@ -1079,6 +1188,10 @@ export interface PublishedExtension {
     statistics?: ExtensionStatistic[];
     tags?: string[];
     versions?: ExtensionVersion[];
+    /**
+     * Indicates whether eligible versions were omitted because the query's version limit was reached.
+     */
+    versionsTruncated?: boolean;
 }
 
 /**
@@ -1141,6 +1254,18 @@ export enum PublishedExtensionFlags {
      * This flag is set for extensions we want to hide from Marketplace home and search pages. This will be used to override the exposure of builtIn flags.
      */
     Hidden = 32768,
+    /**
+     * This flag is set for extensions that are marked as deleted. The deleted flag is managed by the service and can't be supplied by the Extension Developers.
+     */
+    Deleted = 65536,
+    /**
+     * The Deprecated flag indicates that the extension has been marked as deprecated by its publisher (or by a service admin). This flag is managed by the service and can't be supplied directly by Extension Developers.
+     */
+    Deprecated = 131072,
+    /**
+     * Reserved for Private Marketplace
+     */
+    Blocked = 1073741824,
 }
 
 export interface Publisher extends PublisherBase {
@@ -1835,6 +1960,28 @@ export interface ReviewSummary {
 }
 
 /**
+ * Request payload for setting (creating or updating) an extension's deprecation state. Exposes only the fields a caller may specify; server-resolved data (such as the replacement's display name) is returned on the extension query response, not accepted here.
+ */
+export interface SetExtensionDeprecationRequest {
+    /**
+     * Optional publisher-provided message shown to users of the deprecated extension.
+     */
+    customMessage?: string;
+    /**
+     * Date on which the deprecation takes effect. Defaults to the current time (server-side) when unset.
+     */
+    effectiveDate?: Date;
+    /**
+     * Optional Visual Studio product version (major.minor) at or after which the extension is deprecated.
+     */
+    effectiveFromProductVersion?: string;
+    /**
+     * Optional fully-qualified name ("publisherName.extensionName") of the recommended replacement extension. Null or empty indicates there is no replacement.
+     */
+    replacementName?: string;
+}
+
+/**
  * Defines the sort order that can be defined for Extensions query
  */
 export enum SortByType {
@@ -2064,6 +2211,8 @@ export var TypeInfo = {
             "referralLink": 4
         }
     },
+    ExtensionDeprecation: <any>{
+    },
     ExtensionDraft: <any>{
     },
     ExtensionDraftPatch: <any>{
@@ -2149,6 +2298,9 @@ export var TypeInfo = {
             "includeSharedOrganizations": 16384,
             "includeNameConflictInfo": 32768,
             "includeLatestPrereleaseAndStableVersionOnly": 65536,
+            "includeDeleted": 131072,
+            "preferLatestVsApiVersion": 262144,
+            "includeDeprecation": 524288,
             "allAttributes": 16863
         }
     },
@@ -2176,7 +2328,16 @@ export var TypeInfo = {
         enumValues: {
             "none": 0,
             "validated": 1,
-            "prerelease": 2
+            "prerelease": 2,
+            "deleted": 4,
+            "blocked": 1073741824
+        }
+    },
+    FederatedCredentialPolicy: <any>{
+    },
+    FederatedCredentialType: {
+        enumValues: {
+            "gitHubActions": 0
         }
     },
     NotificationsData: <any>{
@@ -2212,7 +2373,10 @@ export var TypeInfo = {
             "unpublished": 4096,
             "trial": 8192,
             "locked": 16384,
-            "hidden": 32768
+            "hidden": 32768,
+            "deleted": 65536,
+            "deprecated": 131072,
+            "blocked": 1073741824
         }
     },
     Publisher: <any>{
@@ -2345,6 +2509,8 @@ export var TypeInfo = {
     },
     ReviewsResult: <any>{
     },
+    SetExtensionDeprecationRequest: <any>{
+    },
     SortByType: {
         enumValues: {
             "relevance": 0,
@@ -2456,6 +2622,12 @@ TypeInfo.ExtensionDailyStats.fields = {
     }
 };
 
+TypeInfo.ExtensionDeprecation.fields = {
+    effectiveFromDate: {
+        isDate: true,
+    }
+};
+
 TypeInfo.ExtensionDraft.fields = {
     createdDate: {
         isDate: true,
@@ -2547,6 +2719,18 @@ TypeInfo.ExtensionVersion.fields = {
     }
 };
 
+TypeInfo.FederatedCredentialPolicy.fields = {
+    created: {
+        isDate: true,
+    },
+    lastMatched: {
+        isDate: true,
+    },
+    type: {
+        enumType: TypeInfo.FederatedCredentialType
+    }
+};
+
 TypeInfo.NotificationsData.fields = {
     type: {
         enumType: TypeInfo.NotificationTemplateType
@@ -2556,6 +2740,9 @@ TypeInfo.NotificationsData.fields = {
 TypeInfo.PublishedExtension.fields = {
     deploymentType: {
         enumType: TypeInfo.ExtensionDeploymentTechnology
+    },
+    deprecation: {
+        typeInfo: TypeInfo.ExtensionDeprecation
     },
     flags: {
         enumType: TypeInfo.PublishedExtensionFlags
@@ -2754,6 +2941,12 @@ TypeInfo.ReviewsResult.fields = {
     reviews: {
         isArray: true,
         typeInfo: TypeInfo.Review
+    }
+};
+
+TypeInfo.SetExtensionDeprecationRequest.fields = {
+    effectiveDate: {
+        isDate: true,
     }
 };
 

@@ -93,10 +93,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -136,10 +138,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -190,10 +194,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -231,10 +237,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               CoreInterfaces.TypeInfo.WebApiConnectedService,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -273,10 +281,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               CoreInterfaces.TypeInfo.WebApiConnectedServiceDetails,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -319,10 +329,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               CoreInterfaces.TypeInfo.WebApiConnectedService,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -360,10 +372,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -401,10 +415,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -440,10 +456,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -481,10 +499,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -535,10 +555,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -576,10 +598,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               CoreInterfaces.TypeInfo.Process,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -614,10 +638,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               CoreInterfaces.TypeInfo.Process,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -655,10 +681,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               CoreInterfaces.TypeInfo.TeamProjectCollection,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -703,10 +731,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -748,10 +778,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               CoreInterfaces.TypeInfo.ProjectInfo,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -799,10 +831,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               CoreInterfaces.TypeInfo.TeamProject,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -855,11 +889,16 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                 let ret = this.formatResponse(res.result,
                                               CoreInterfaces.TypeInfo.TeamProjectReference,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -896,10 +935,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               OperationsInterfaces.TypeInfo.OperationReference,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -937,10 +978,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               OperationsInterfaces.TypeInfo.OperationReference,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -980,10 +1023,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               OperationsInterfaces.TypeInfo.OperationReference,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1031,10 +1076,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1079,10 +1126,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1127,10 +1176,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1165,10 +1216,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1214,10 +1267,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1257,10 +1312,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1311,10 +1368,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1354,10 +1413,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1398,10 +1459,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1449,10 +1512,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1506,10 +1571,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1552,10 +1619,12 @@ export class CoreApi extends basem.ClientApiBase implements ICoreApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

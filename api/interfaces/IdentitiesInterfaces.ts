@@ -65,6 +65,7 @@ export interface FrameworkIdentityInfo {
     displayName?: string;
     identifier?: string;
     identityType?: FrameworkIdentityType;
+    isActive?: boolean;
     role?: string;
 }
 
@@ -215,6 +216,11 @@ export interface IdentitySnapshot {
     memberships?: GroupMembership[];
     scopeId?: string;
     scopes?: IdentityScope[];
+}
+
+export interface IdentityTranslation {
+    localId?: string;
+    masterId?: string;
 }
 
 export interface IdentityUpdateData {

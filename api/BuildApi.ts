@@ -47,7 +47,7 @@ export interface IBuildApi extends basem.ClientApiBase {
     getDefinition(project: string, definitionId: number, revision?: number, minMetricsTime?: Date, propertyFilters?: string[], includeLatestBuilds?: boolean): Promise<BuildInterfaces.BuildDefinition>;
     getDefinitions(project: string, name?: string, repositoryId?: string, repositoryType?: string, queryOrder?: BuildInterfaces.DefinitionQueryOrder, top?: number, continuationToken?: string, minMetricsTime?: Date, definitionIds?: number[], path?: string, builtAfter?: Date, notBuiltAfter?: Date, includeAllProperties?: boolean, includeLatestBuilds?: boolean, taskIdFilter?: string, processType?: number, yamlFilename?: string): Promise<VSSInterfaces.PagedList<BuildInterfaces.BuildDefinitionReference>>;
     restoreDefinition(project: string, definitionId: number, deleted: boolean): Promise<BuildInterfaces.BuildDefinition>;
-    updateDefinition(definition: BuildInterfaces.BuildDefinition, project: string, definitionId: number, secretsSourceDefinitionId?: number, secretsSourceDefinitionRevision?: number): Promise<BuildInterfaces.BuildDefinition>;
+    updateDefinition(definition: BuildInterfaces.BuildDefinition, project: string, definitionId: number, secretsSourceDefinitionId?: number, secretsSourceDefinitionRevision?: number, cancelPausedBuilds?: boolean): Promise<BuildInterfaces.BuildDefinition>;
     getFileContents(project: string, providerName: string, serviceEndpointId?: string, repository?: string, commitOrBranch?: string, path?: string): Promise<NodeJS.ReadableStream>;
     createFolder(folder: BuildInterfaces.Folder, project: string, path: string): Promise<BuildInterfaces.Folder>;
     deleteFolder(project: string, path: string): Promise<void>;
@@ -91,6 +91,8 @@ export interface IBuildApi extends basem.ClientApiBase {
     updateBuildSettings(settings: BuildInterfaces.BuildSettings, project?: string): Promise<BuildInterfaces.BuildSettings>;
     listSourceProviders(project: string): Promise<BuildInterfaces.SourceProviderAttributes[]>;
     updateStage(updateParameters: BuildInterfaces.UpdateStageParameters, buildId: number, stageRefName: string, project?: string): Promise<void>;
+    getBuildStageLatestTimeline(project: string, buildId: number, stageName: string, changeId?: number, planId?: string): Promise<BuildInterfaces.Timeline>;
+    getBuildStageTimeline(project: string, buildId: number, timelineId: string, stageName: string, changeId?: number, planId?: string): Promise<BuildInterfaces.Timeline>;
     getStatusBadge(project: string, definition: string, branchName?: string, stageName?: string, jobName?: string, configuration?: string, label?: string): Promise<string>;
     addBuildTag(project: string, buildId: number, tag: string): Promise<string[]>;
     addBuildTags(tags: string[], project: string, buildId: number): Promise<string[]>;
@@ -161,10 +163,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -215,10 +219,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -265,6 +271,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -305,10 +312,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -367,6 +376,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -410,10 +420,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -462,6 +474,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -499,10 +512,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -548,10 +563,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -599,10 +616,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -656,10 +675,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -710,10 +731,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -764,10 +787,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -808,10 +833,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.RetentionLease,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -836,7 +863,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
 
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.7",
+                    "7.2-preview.8",
                     "build",
                     "0cd358e1-9217-4d94-8269-1c1ee6f93dcf",
                     routeValues);
@@ -852,10 +879,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -886,7 +915,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
             
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.7",
+                    "7.2-preview.8",
                     "build",
                     "0cd358e1-9217-4d94-8269-1c1ee6f93dcf",
                     routeValues,
@@ -903,10 +932,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.Build,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -991,7 +1022,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
             
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.7",
+                    "7.2-preview.8",
                     "build",
                     "0cd358e1-9217-4d94-8269-1c1ee6f93dcf",
                     routeValues,
@@ -1007,11 +1038,16 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                 let ret = this.formatResponse(res.result,
                                               BuildInterfaces.TypeInfo.Build,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1050,7 +1086,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
             
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.7",
+                    "7.2-preview.8",
                     "build",
                     "0cd358e1-9217-4d94-8269-1c1ee6f93dcf",
                     routeValues,
@@ -1067,10 +1103,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.Build,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1103,7 +1141,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
             
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.7",
+                    "7.2-preview.8",
                     "build",
                     "0cd358e1-9217-4d94-8269-1c1ee6f93dcf",
                     routeValues,
@@ -1120,10 +1158,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.Build,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1147,7 +1187,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
 
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.7",
+                    "7.2-preview.8",
                     "build",
                     "0cd358e1-9217-4d94-8269-1c1ee6f93dcf",
                     routeValues);
@@ -1163,10 +1203,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.Build,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1219,11 +1261,16 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                 let ret = this.formatResponse(res.result,
                                               BuildInterfaces.TypeInfo.Change,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1274,10 +1321,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.Change,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1315,10 +1364,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildController,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1360,10 +1411,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildController,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1396,7 +1449,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
             
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.7",
+                    "7.2-preview.8",
                     "build",
                     "dbeaf647-6167-421a-bda9-c9327b25e2e6",
                     routeValues,
@@ -1413,10 +1466,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1441,7 +1496,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
 
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.7",
+                    "7.2-preview.8",
                     "build",
                     "dbeaf647-6167-421a-bda9-c9327b25e2e6",
                     routeValues);
@@ -1457,10 +1512,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1500,7 +1557,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
             
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.7",
+                    "7.2-preview.8",
                     "build",
                     "dbeaf647-6167-421a-bda9-c9327b25e2e6",
                     routeValues,
@@ -1517,10 +1574,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1593,7 +1652,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
             
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.7",
+                    "7.2-preview.8",
                     "build",
                     "dbeaf647-6167-421a-bda9-c9327b25e2e6",
                     routeValues,
@@ -1609,11 +1668,16 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                 let ret = this.formatResponse(res.result,
                                               BuildInterfaces.TypeInfo.BuildDefinitionReference,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1647,7 +1711,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
             
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.7",
+                    "7.2-preview.8",
                     "build",
                     "dbeaf647-6167-421a-bda9-c9327b25e2e6",
                     routeValues,
@@ -1664,10 +1728,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1679,15 +1745,17 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
      * @param {BuildInterfaces.BuildDefinition} definition - The new version of the definition. Its "Revision" property must match the existing definition for the update to be accepted.
      * @param {string} project - Project ID or project name
      * @param {number} definitionId - The ID of the definition.
-     * @param {number} secretsSourceDefinitionId
-     * @param {number} secretsSourceDefinitionRevision
+     * @param {number} secretsSourceDefinitionId - Optional ID of the definition to use as the source for secrets.
+     * @param {number} secretsSourceDefinitionRevision - Optional revision of the secrets source definition.
+     * @param {boolean} cancelPausedBuilds - If true, cancels paused builds when the pipeline is being enabled from a paused or disabled state.
      */
     public async updateDefinition(
         definition: BuildInterfaces.BuildDefinition,
         project: string,
         definitionId: number,
         secretsSourceDefinitionId?: number,
-        secretsSourceDefinitionRevision?: number
+        secretsSourceDefinitionRevision?: number,
+        cancelPausedBuilds?: boolean
         ): Promise<BuildInterfaces.BuildDefinition> {
 
         return new Promise<BuildInterfaces.BuildDefinition>(async (resolve, reject) => {
@@ -1699,11 +1767,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
             let queryValues: any = {
                 secretsSourceDefinitionId: secretsSourceDefinitionId,
                 secretsSourceDefinitionRevision: secretsSourceDefinitionRevision,
+                cancelPausedBuilds: cancelPausedBuilds,
             };
             
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.7",
+                    "7.2-preview.8",
                     "build",
                     "dbeaf647-6167-421a-bda9-c9327b25e2e6",
                     routeValues,
@@ -1720,10 +1789,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1776,6 +1847,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1825,10 +1897,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.Folder,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1876,10 +1950,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1927,10 +2003,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.Folder,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1980,10 +2058,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.Folder,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2021,10 +2101,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2064,10 +2146,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2109,10 +2193,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildRetentionHistory,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2143,7 +2229,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
             
             try {
                 let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
-                    "7.2-preview.1",
+                    "7.2-preview.2",
                     "build",
                     "54481611-01f4-47f3-998f-160da0f0c229",
                     routeValues,
@@ -2160,10 +2246,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.Build,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2203,10 +2291,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.RetentionLease,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2254,10 +2344,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2298,10 +2390,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.RetentionLease,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2349,10 +2443,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.RetentionLease,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2403,10 +2499,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.RetentionLease,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2460,10 +2558,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.RetentionLease,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2506,10 +2606,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.RetentionLease,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2559,6 +2661,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2612,10 +2715,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2656,10 +2761,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildLog,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2696,6 +2803,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2745,6 +2853,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2792,10 +2901,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildMetric,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2843,10 +2954,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildMetric,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2884,10 +2997,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildOptionDefinition,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2944,10 +3059,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2995,10 +3112,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3046,10 +3165,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3097,10 +3218,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3148,10 +3271,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3205,10 +3330,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3256,10 +3383,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3303,6 +3432,7 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3362,10 +3492,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3406,10 +3538,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3448,10 +3582,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3486,10 +3622,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3527,10 +3665,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3570,10 +3710,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3614,10 +3756,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildDefinitionRevision,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3655,10 +3799,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3698,10 +3844,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3739,10 +3887,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.SourceProviderAttributes,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3788,10 +3938,133 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Gets the latest timeline for a build filtered to a specific stage.
+     * 
+     * @param {string} project - Project ID or project name
+     * @param {number} buildId - The ID of the build.
+     * @param {string} stageName - The name of the stage to filter by.
+     * @param {number} changeId - The change ID to filter by.
+     * @param {string} planId - The ID of the plan.
+     */
+    public async getBuildStageLatestTimeline(
+        project: string,
+        buildId: number,
+        stageName: string,
+        changeId?: number,
+        planId?: string
+        ): Promise<BuildInterfaces.Timeline> {
+
+        return new Promise<BuildInterfaces.Timeline>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                buildId: buildId,
+                stageName: stageName
+            };
+
+            let queryValues: any = {
+                changeId: changeId,
+                planId: planId,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "build",
+                    "1295822d-7281-4f15-b59f-fbe01981f8f1",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<BuildInterfaces.Timeline>;
+                res = await this.rest.get<BuildInterfaces.Timeline>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              BuildInterfaces.TypeInfo.Timeline,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Gets the timeline for a build filtered to a specific stage.
+     * 
+     * @param {string} project - Project ID or project name
+     * @param {number} buildId - The ID of the build.
+     * @param {string} timelineId - The ID of the timeline.
+     * @param {string} stageName - The name of the stage to filter by.
+     * @param {number} changeId - The change ID to filter by.
+     * @param {string} planId - The ID of the plan.
+     */
+    public async getBuildStageTimeline(
+        project: string,
+        buildId: number,
+        timelineId: string,
+        stageName: string,
+        changeId?: number,
+        planId?: string
+        ): Promise<BuildInterfaces.Timeline> {
+
+        return new Promise<BuildInterfaces.Timeline>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                buildId: buildId,
+                timelineId: timelineId,
+                stageName: stageName
+            };
+
+            let queryValues: any = {
+                changeId: changeId,
+                planId: planId,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "build",
+                    "e184da01-2d96-4573-afdf-025a7c296615",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<BuildInterfaces.Timeline>;
+                res = await this.rest.get<BuildInterfaces.Timeline>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              BuildInterfaces.TypeInfo.Timeline,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3851,10 +4124,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3898,10 +4173,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3944,10 +4221,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3991,10 +4270,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4035,10 +4316,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4081,10 +4364,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4128,10 +4413,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4174,10 +4461,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4221,10 +4510,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4272,10 +4563,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4318,10 +4611,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4362,10 +4657,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4403,10 +4700,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4447,10 +4746,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4491,10 +4792,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildDefinitionTemplate,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4532,10 +4835,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildDefinitionTemplate,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4578,10 +4883,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.BuildDefinitionTemplate,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4635,10 +4942,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.Timeline,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4691,10 +5000,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4745,10 +5056,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               BuildInterfaces.TypeInfo.RepositoryWebhook,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4796,10 +5109,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4849,10 +5164,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4909,10 +5226,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4969,10 +5288,12 @@ export class BuildApi extends basem.ClientApiBase implements IBuildApi {
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });

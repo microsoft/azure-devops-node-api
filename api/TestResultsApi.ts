@@ -18,6 +18,7 @@ import Contracts = require("./interfaces/TestInterfaces");
 import VSSInterfaces = require("./interfaces/common/VSSInterfaces");
 
 export interface ITestResultsApi extends basem.ClientApiBase {
+    getAfdTcmEndpoint(key: string): Promise<string>;
     createTestIterationResultAttachment(attachmentRequestModel: Contracts.TestAttachmentRequestModel, project: string, runId: number, testCaseResultId: number, iterationId: number, actionPath?: string): Promise<Contracts.TestAttachmentReference>;
     createTestResultAttachment(attachmentRequestModel: Contracts.TestAttachmentRequestModel, project: string, runId: number, testCaseResultId: number): Promise<Contracts.TestAttachmentReference>;
     createTestSubResultAttachment(attachmentRequestModel: Contracts.TestAttachmentRequestModel, project: string, runId: number, testCaseResultId: number, testSubResultId: number): Promise<Contracts.TestAttachmentReference>;
@@ -35,6 +36,13 @@ export interface ITestResultsApi extends basem.ClientApiBase {
     getTestRunAttachmentContent(project: string, runId: number, attachmentId: number): Promise<NodeJS.ReadableStream>;
     getTestRunAttachments(project: string, runId: number): Promise<Contracts.TestAttachment[]>;
     getTestRunAttachmentZip(project: string, runId: number, attachmentId: number): Promise<NodeJS.ReadableStream>;
+    createTestResultAttachmentMetadata(attachmentMetadataRequestModel: Contracts.TestAttachmentMetadataRequestModel, project: string, runId: number, testCaseResultId: number): Promise<Contracts.TestAttachmentReference>;
+    createTestSubResultAttachmentMetadata(attachmentMetadataRequestModel: Contracts.TestAttachmentMetadataRequestModel, project: string, runId: number, testCaseResultId: number, testSubResultId: number): Promise<Contracts.TestAttachmentReference>;
+    queryTestResultAttachmentsMetadata(project: string, runId: number, testCaseResultId: number, attachmentType?: string, fileNamePrefix?: string, attachmentId?: number, fetchMetaData?: boolean): Promise<Contracts.BlobStoreTestAttachment[]>;
+    queryTestSubResultAttachmentsMetadata(project: string, runId: number, testCaseResultId: number, testSubResultId: number, attachmentType?: string, fileNamePrefix?: string, attachmentId?: number, fetchMetaData?: boolean): Promise<Contracts.BlobStoreTestAttachment[]>;
+    createTestRunAttachmentMetadata(attachmentMetadataRequestModel: Contracts.TestAttachmentMetadataRequestModel, project: string, runId: number): Promise<Contracts.TestAttachmentReference>;
+    queryTestRunAttachmentsMetadata(project: string, runId: number, attachmentType?: string, fileNamePrefix?: string, attachmentId?: number, fetchMetaData?: boolean): Promise<Contracts.BlobStoreTestAttachment[]>;
+    getTestRunAttachmentUploadDetails(project: string, runId: number): Promise<Contracts.TestAttachmentUploadDetails>;
     getBugsLinkedToTestResult(project: string, runId: number, testCaseResultId: number): Promise<Contracts.WorkItemReference[]>;
     fetchSourceCodeCoverageReport(project: string, buildId: number): Promise<Contracts.SourceViewBuildCoverage[]>;
     getBuildCodeCoverage(project: string, buildId: number, flags: number): Promise<Contracts.BuildCoverage[]>;
@@ -46,9 +54,13 @@ export interface ITestResultsApi extends basem.ClientApiBase {
     deleteCustomFieldById(project: string, testExtensionFieldId: number): Promise<void>;
     updateCustomField(updateCustomTestField: Contracts.CustomTestFieldUpdateDefinition, project: string): Promise<Contracts.CustomTestFieldDefinition>;
     getFileLevelCodeCoverage(fileCoverageRequest: Contracts.FileCoverageRequest, project: string): Promise<NodeJS.ReadableStream>;
+    deleteFlakyTestCaseRefIdsByBranch(project: string, repositoryId: string, branchInfo: Contracts.BranchInfo): Promise<number>;
+    getFlakyTestCaseRefIdsByBranch(project: string, repositoryId: string, branchInfo: Contracts.BranchInfo): Promise<Contracts.TestCaseFlakinessBranchInfo[]>;
     getFlakyTestResultsByBuildDefinitionId(project: string, buildDefinitionId: number, minBuildCreatedDate: Date): Promise<Contracts.TestCaseResult[]>;
     getFlakyTestResultsByTestRun(project: string, runId: number): Promise<Contracts.TestCaseResult[]>;
+    getBranchesByFlakyTestCaseRefId(project: string, testCaseReferenceId: number): Promise<Contracts.TestCaseFlakinessBranchInfo>;
     queryTestResultHistory(filter: Contracts.ResultsFilter, project: string): Promise<Contracts.TestResultHistory>;
+    getLatestTestResultsByTestCaseIds(query: Contracts.TestCaseLatestResultsQuery, project: string): Promise<Contracts.TestCaseLatestResult[]>;
     getTestRunMessageLogs(project: string, runId: number): Promise<Contracts.TestMessageLogDetails[]>;
     getTestPipelineMetrics(project: string, pipelineId: number, stageName?: string, phaseName?: string, jobName?: string, metricNames?: Contracts.Metrics[], groupByNode?: boolean): Promise<Contracts.PipelineTestMetrics>;
     getTestResultDetailsForBuild(project: string, buildId: number, publishContext?: string, groupBy?: string, filter?: string, orderby?: string, shouldIncludeResults?: boolean, queryRunSummaryForInProgress?: boolean): Promise<Contracts.TestResultsDetails>;
@@ -79,7 +91,7 @@ export interface ITestResultsApi extends basem.ClientApiBase {
     deleteTestRun(project: string, runId: number): Promise<void>;
     getTestRunById(project: string, runId: number, includeDetails?: boolean, includeTags?: boolean): Promise<Contracts.TestRun>;
     getTestRuns(project: string, buildUri?: string, owner?: string, tmiRunId?: string, planId?: number, includeRunDetails?: boolean, automated?: boolean, skip?: number, top?: number): Promise<Contracts.TestRun[]>;
-    queryTestRuns(project: string, minLastUpdatedDate: Date, maxLastUpdatedDate: Date, state?: Contracts.TestRunState, planIds?: number[], isAutomated?: boolean, publishContext?: Contracts.TestRunPublishContext, buildIds?: number[], buildDefIds?: number[], branchName?: string, releaseIds?: number[], releaseDefIds?: number[], releaseEnvIds?: number[], releaseEnvDefIds?: number[], runTitle?: string, top?: number, continuationToken?: string): Promise<VSSInterfaces.PagedList<Contracts.TestRun>>;
+    queryTestRuns(project: string, minLastUpdatedDate: Date, maxLastUpdatedDate: Date, state?: Contracts.TestRunState, planIds?: number[], isAutomated?: boolean, publishContext?: Contracts.TestRunPublishContext, buildIds?: number[], buildDefIds?: number[], branchName?: string, releaseIds?: number[], releaseDefIds?: number[], releaseEnvIds?: number[], releaseEnvDefIds?: number[], runTitle?: string, top?: number, sortOrder?: Contracts.TestRunSortOrderType, continuationToken?: string): Promise<VSSInterfaces.PagedList<Contracts.TestRun>>;
     updateTestRun(runUpdateModel: Contracts.RunUpdateModel, project: string, runId: number): Promise<Contracts.TestRun>;
     getTestRunSummaryByOutcome(project: string, runId: number): Promise<Contracts.TestRunStatistic>;
     getTestResultsSettings(project: string, settingsType?: Contracts.TestResultsSettingsType): Promise<Contracts.TestResultsSettings>;
@@ -92,6 +104,12 @@ export interface ITestResultsApi extends basem.ClientApiBase {
     updateTestRunTags(testTagsUpdateModel: Contracts.TestTagsUpdateModel, project: string, runId: number): Promise<Contracts.TestTag[]>;
     getTestTagSummaryForBuild(project: string, buildId: number): Promise<Contracts.TestTagSummary>;
     getTestTagSummaryForRelease(project: string, releaseId: number, releaseEnvId: number): Promise<Contracts.TestTagSummary>;
+    callbackTestAgent(request: Contracts.TestAgentCallbackRequest, project: string): Promise<boolean>;
+    enhanceCoverage(project: string, repository: string, pullRequestId: number): Promise<void>;
+    getTestAgentToken(): Promise<string>;
+    triggerTestAgent(request: Contracts.TestAgentTriggerRequest, project: string): Promise<boolean>;
+    completeGitHubAuth(project: string, code: string): Promise<string>;
+    generateTestPlanFromWorkItem(generateTestPlanFromWorkItemModel: Contracts.GenerateTestPlanFromWorkItemModel, project: string, workItemId: number): Promise<boolean>;
     createBuildAttachmentInLogStore(attachmentRequestModel: Contracts.TestAttachmentRequestModel, project: string, buildId: number): Promise<void>;
     createTestRunLogStoreAttachment(attachmentRequestModel: Contracts.TestAttachmentRequestModel, project: string, runId: number): Promise<Contracts.TestLogStoreAttachmentReference>;
     deleteTestRunLogStoreAttachment(project: string, runId: number, filename: string): Promise<void>;
@@ -134,6 +152,7 @@ export interface ITestResultsApi extends basem.ClientApiBase {
     createTestSettings(testSettings: Contracts.TestSettings, project: string): Promise<number>;
     deleteTestSettings(project: string, testSettingsId: number): Promise<void>;
     getTestSettingsById(project: string, testSettingsId: number): Promise<Contracts.TestSettings>;
+    getTestWeightedScoreByTestRun(project: string, runIds: string, includeAllOutcomes?: boolean, onlyFlakyResults?: boolean): Promise<Contracts.TestCaseResult[]>;
     addWorkItemToTestLinks(workItemToTestLinks: Contracts.WorkItemToTestLinks, project: string): Promise<Contracts.WorkItemToTestLinks>;
     deleteTestMethodToWorkItemLink(project: string, testName: string, workItemId: number): Promise<boolean>;
     queryTestMethodLinkedWorkItems(project: string, testName: string): Promise<Contracts.TestToWorkItemLinks>;
@@ -147,6 +166,54 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
     }
 
     public static readonly RESOURCE_AREA_ID = "c83eaf52-edf3-4034-ae11-17d38f25404c";
+
+    /**
+     * @param {string} key
+     */
+    public async getAfdTcmEndpoint(
+        key: string
+        ): Promise<string> {
+        if (key == null) {
+            throw new TypeError('key can not be null or undefined');
+        }
+
+        return new Promise<string>(async (resolve, reject) => {
+            let routeValues: any = {
+            };
+
+            let queryValues: any = {
+                key: key,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "e15c7ef5-df02-4189-9607-5d5ed9909ad2",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<string>;
+                res = await this.rest.get<string>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
 
     /**
      * @param {Contracts.TestAttachmentRequestModel} attachmentRequestModel
@@ -199,10 +266,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -246,10 +315,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -303,10 +374,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -351,10 +424,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -407,6 +482,7 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -459,6 +535,7 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -501,6 +578,7 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -542,10 +620,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestAttachment,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -588,6 +668,7 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -640,6 +721,7 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -693,10 +775,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestAttachment,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -749,6 +833,7 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -789,10 +874,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -834,10 +921,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -877,6 +966,7 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -915,10 +1005,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestAttachment,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -958,6 +1050,411 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Registers metadata for a result-level test attachment whose content has already been uploaded to dedup storage by the caller. The request carries only the attachment metadata (dedup id, size, file name, type etc) and no file bytes.
+     * 
+     * @param {Contracts.TestAttachmentMetadataRequestModel} attachmentMetadataRequestModel
+     * @param {string} project - Project ID or project name
+     * @param {number} runId
+     * @param {number} testCaseResultId
+     */
+    public async createTestResultAttachmentMetadata(
+        attachmentMetadataRequestModel: Contracts.TestAttachmentMetadataRequestModel,
+        project: string,
+        runId: number,
+        testCaseResultId: number
+        ): Promise<Contracts.TestAttachmentReference> {
+
+        return new Promise<Contracts.TestAttachmentReference>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                runId: runId,
+                testCaseResultId: testCaseResultId
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "7af79ea6-7ee3-4bc5-a4d4-0cfd4a107460",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<Contracts.TestAttachmentReference>;
+                res = await this.rest.create<Contracts.TestAttachmentReference>(url, attachmentMetadataRequestModel, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Registers metadata for a sub-result-level test attachment whose content has already been uploaded to dedup storage by the caller. The request carries only the attachment metadata (dedup id, size, file name, type etc) and no file bytes.
+     * 
+     * @param {Contracts.TestAttachmentMetadataRequestModel} attachmentMetadataRequestModel
+     * @param {string} project - Project ID or project name
+     * @param {number} runId
+     * @param {number} testCaseResultId
+     * @param {number} testSubResultId
+     */
+    public async createTestSubResultAttachmentMetadata(
+        attachmentMetadataRequestModel: Contracts.TestAttachmentMetadataRequestModel,
+        project: string,
+        runId: number,
+        testCaseResultId: number,
+        testSubResultId: number
+        ): Promise<Contracts.TestAttachmentReference> {
+        if (testSubResultId == null) {
+            throw new TypeError('testSubResultId can not be null or undefined');
+        }
+
+        return new Promise<Contracts.TestAttachmentReference>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                runId: runId,
+                testCaseResultId: testCaseResultId
+            };
+
+            let queryValues: any = {
+                testSubResultId: testSubResultId,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "7af79ea6-7ee3-4bc5-a4d4-0cfd4a107460",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<Contracts.TestAttachmentReference>;
+                res = await this.rest.create<Contracts.TestAttachmentReference>(url, attachmentMetadataRequestModel, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Returns metadata for the result-level BlobStore-backed test attachments whose file name starts with fileNamePrefix, or the single attachment identified by attachmentId when it is supplied.
+     * 
+     * @param {string} project - Project ID or project name
+     * @param {number} runId
+     * @param {number} testCaseResultId
+     * @param {string} attachmentType
+     * @param {string} fileNamePrefix
+     * @param {number} attachmentId
+     * @param {boolean} fetchMetaData
+     */
+    public async queryTestResultAttachmentsMetadata(
+        project: string,
+        runId: number,
+        testCaseResultId: number,
+        attachmentType?: string,
+        fileNamePrefix?: string,
+        attachmentId?: number,
+        fetchMetaData?: boolean
+        ): Promise<Contracts.BlobStoreTestAttachment[]> {
+
+        return new Promise<Contracts.BlobStoreTestAttachment[]>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                runId: runId,
+                testCaseResultId: testCaseResultId
+            };
+
+            let queryValues: any = {
+                attachmentType: attachmentType,
+                fileNamePrefix: fileNamePrefix,
+                attachmentId: attachmentId,
+                fetchMetaData: fetchMetaData,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "7af79ea6-7ee3-4bc5-a4d4-0cfd4a107460",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<Contracts.BlobStoreTestAttachment[]>;
+                res = await this.rest.get<Contracts.BlobStoreTestAttachment[]>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              Contracts.TypeInfo.BlobStoreTestAttachment,
+                                              true);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Returns metadata for the sub-result-level BlobStore-backed test attachments whose file name starts with fileNamePrefix, or the single attachment identified by attachmentId when it is supplied.
+     * 
+     * @param {string} project - Project ID or project name
+     * @param {number} runId
+     * @param {number} testCaseResultId
+     * @param {number} testSubResultId
+     * @param {string} attachmentType
+     * @param {string} fileNamePrefix
+     * @param {number} attachmentId
+     * @param {boolean} fetchMetaData
+     */
+    public async queryTestSubResultAttachmentsMetadata(
+        project: string,
+        runId: number,
+        testCaseResultId: number,
+        testSubResultId: number,
+        attachmentType?: string,
+        fileNamePrefix?: string,
+        attachmentId?: number,
+        fetchMetaData?: boolean
+        ): Promise<Contracts.BlobStoreTestAttachment[]> {
+        if (testSubResultId == null) {
+            throw new TypeError('testSubResultId can not be null or undefined');
+        }
+
+        return new Promise<Contracts.BlobStoreTestAttachment[]>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                runId: runId,
+                testCaseResultId: testCaseResultId
+            };
+
+            let queryValues: any = {
+                testSubResultId: testSubResultId,
+                attachmentType: attachmentType,
+                fileNamePrefix: fileNamePrefix,
+                attachmentId: attachmentId,
+                fetchMetaData: fetchMetaData,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "7af79ea6-7ee3-4bc5-a4d4-0cfd4a107460",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<Contracts.BlobStoreTestAttachment[]>;
+                res = await this.rest.get<Contracts.BlobStoreTestAttachment[]>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              Contracts.TypeInfo.BlobStoreTestAttachment,
+                                              true);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Registers metadata for a run-level test attachment whose content has already been uploaded to dedup storage by the caller. The request carries only the attachment metadata (dedup id, size, file name, type etc) and no file bytes.
+     * 
+     * @param {Contracts.TestAttachmentMetadataRequestModel} attachmentMetadataRequestModel
+     * @param {string} project - Project ID or project name
+     * @param {number} runId
+     */
+    public async createTestRunAttachmentMetadata(
+        attachmentMetadataRequestModel: Contracts.TestAttachmentMetadataRequestModel,
+        project: string,
+        runId: number
+        ): Promise<Contracts.TestAttachmentReference> {
+
+        return new Promise<Contracts.TestAttachmentReference>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                runId: runId
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "6fe752c4-5e6b-47cf-8898-7c55cf1ffe04",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<Contracts.TestAttachmentReference>;
+                res = await this.rest.create<Contracts.TestAttachmentReference>(url, attachmentMetadataRequestModel, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Returns metadata for the run-level BlobStore-backed test attachments whose file name starts with fileNamePrefix, or the single attachment identified by attachmentId when it is supplied. The agent uses this to enumerate BlobStore (dedup) test logs, which are not present in the classic LogStore SAS container and so cannot be listed by the agent directly.
+     * 
+     * @param {string} project - Project ID or project name
+     * @param {number} runId
+     * @param {string} attachmentType
+     * @param {string} fileNamePrefix
+     * @param {number} attachmentId
+     * @param {boolean} fetchMetaData
+     */
+    public async queryTestRunAttachmentsMetadata(
+        project: string,
+        runId: number,
+        attachmentType?: string,
+        fileNamePrefix?: string,
+        attachmentId?: number,
+        fetchMetaData?: boolean
+        ): Promise<Contracts.BlobStoreTestAttachment[]> {
+
+        return new Promise<Contracts.BlobStoreTestAttachment[]>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                runId: runId
+            };
+
+            let queryValues: any = {
+                attachmentType: attachmentType,
+                fileNamePrefix: fileNamePrefix,
+                attachmentId: attachmentId,
+                fetchMetaData: fetchMetaData,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "6fe752c4-5e6b-47cf-8898-7c55cf1ffe04",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<Contracts.BlobStoreTestAttachment[]>;
+                res = await this.rest.get<Contracts.BlobStoreTestAttachment[]>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              Contracts.TypeInfo.BlobStoreTestAttachment,
+                                              true);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Pre-flight for a direct-to-BlobStore run attachment upload: enforces publish permission and returns the dedup domain to publish to. The agent calls this before uploading any bytes.
+     * 
+     * @param {string} project - Project ID or project name
+     * @param {number} runId
+     */
+    public async getTestRunAttachmentUploadDetails(
+        project: string,
+        runId: number
+        ): Promise<Contracts.TestAttachmentUploadDetails> {
+
+        return new Promise<Contracts.TestAttachmentUploadDetails>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                runId: runId
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "d1e8b4a2-7c93-4f16-9a5e-3b8c0d2f6e41",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<Contracts.TestAttachmentUploadDetails>;
+                res = await this.rest.get<Contracts.TestAttachmentUploadDetails>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -999,10 +1496,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1048,10 +1547,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.SourceViewBuildCoverage,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1103,10 +1604,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.BuildCoverage,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1157,10 +1660,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.CodeCoverageSummary,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1210,10 +1715,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1262,10 +1769,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1305,10 +1814,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.CustomTestFieldDefinition,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1356,10 +1867,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.CustomTestFieldDefinition,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1400,10 +1913,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1443,10 +1958,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.CustomTestFieldDefinition,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1482,6 +1999,117 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 resolve((await this.http.post(url, JSON.stringify(fileCoverageRequest), { "Accept": accept, "Content-Type": "application/json" })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Delete flaky test case reference IDs by branch and repository information
+     * 
+     * @param {string} project - Project ID or project name
+     * @param {string} repositoryId - Guid of the repository
+     * @param {Contracts.BranchInfo} branchInfo - Branch information containing name and type Note: Operations on protected branches such as 'master' or 'main' are not supported.
+     */
+    public async deleteFlakyTestCaseRefIdsByBranch(
+        project: string,
+        repositoryId: string,
+        branchInfo: Contracts.BranchInfo
+        ): Promise<number> {
+        if (branchInfo == null) {
+            throw new TypeError('branchInfo can not be null or undefined');
+        }
+
+        return new Promise<number>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                repositoryId: repositoryId
+            };
+
+            let queryValues: any = {
+                branchInfo: branchInfo,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "9a8f7d2e-5c4b-4a1e-8d3f-6b9c8e1a4f7d",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<number>;
+                res = await this.rest.del<number>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * @param {string} project - Project ID or project name
+     * @param {string} repositoryId
+     * @param {Contracts.BranchInfo} branchInfo
+     */
+    public async getFlakyTestCaseRefIdsByBranch(
+        project: string,
+        repositoryId: string,
+        branchInfo: Contracts.BranchInfo
+        ): Promise<Contracts.TestCaseFlakinessBranchInfo[]> {
+        if (branchInfo == null) {
+            throw new TypeError('branchInfo can not be null or undefined');
+        }
+
+        return new Promise<Contracts.TestCaseFlakinessBranchInfo[]>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                repositoryId: repositoryId
+            };
+
+            let queryValues: any = {
+                branchInfo: branchInfo,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "9a8f7d2e-5c4b-4a1e-8d3f-6b9c8e1a4f7d",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<Contracts.TestCaseFlakinessBranchInfo[]>;
+                res = await this.rest.get<Contracts.TestCaseFlakinessBranchInfo[]>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              Contracts.TypeInfo.TestCaseFlakinessBranchInfo,
+                                              true);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1533,10 +2161,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestCaseResult,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1575,10 +2205,58 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestCaseResult,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Get list of branches where a test case reference id has flaked
+     * 
+     * @param {string} project - Project ID or project name
+     * @param {number} testCaseReferenceId - Reference ID of test used by test result
+     */
+    public async getBranchesByFlakyTestCaseRefId(
+        project: string,
+        testCaseReferenceId: number
+        ): Promise<Contracts.TestCaseFlakinessBranchInfo> {
+
+        return new Promise<Contracts.TestCaseFlakinessBranchInfo>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                testCaseReferenceId: testCaseReferenceId
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "5cf1f5d5-a978-4192-98f9-e3099a2ddabc",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<Contracts.TestCaseFlakinessBranchInfo>;
+                res = await this.rest.get<Contracts.TestCaseFlakinessBranchInfo>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              Contracts.TypeInfo.TestCaseFlakinessBranchInfo,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1616,10 +2294,57 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestResultHistory,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Get the latest result for each requested TestCaseId. Test cases that were never executed (no result in a non-deleted run) are omitted from the response - the caller treats their absence as "never run".
+     * 
+     * @param {Contracts.TestCaseLatestResultsQuery} query - TestCaseLatestResultsQuery carrying the TestCaseIds to look up.
+     * @param {string} project - Project ID or project name
+     */
+    public async getLatestTestResultsByTestCaseIds(
+        query: Contracts.TestCaseLatestResultsQuery,
+        project: string
+        ): Promise<Contracts.TestCaseLatestResult[]> {
+
+        return new Promise<Contracts.TestCaseLatestResult[]>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "b52eda56-fbd0-43ab-9ec5-ab8aed4f084a",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<Contracts.TestCaseLatestResult[]>;
+                res = await this.rest.create<Contracts.TestCaseLatestResult[]>(url, query, options);
+
+                let ret = this.formatResponse(res.result,
+                                              Contracts.TypeInfo.TestCaseLatestResult,
+                                              true);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1660,10 +2385,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestMessageLogDetails,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1726,16 +2453,20 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.PipelineTestMetrics,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
     }
 
     /**
+     * Get a summary of test results for a build. To fetch the full TestCaseResult, call Results - Get.
+     * 
      * @param {string} project - Project ID or project name
      * @param {number} buildId
      * @param {string} publishContext
@@ -1793,10 +2524,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestResultsDetails,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1866,10 +2599,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestResultsDetails,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1910,10 +2645,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -1970,11 +2707,16 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 let ret = this.formatResponse(res.result,
                                               null,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2034,11 +2776,16 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 let ret = this.formatResponse(res.result,
                                               null,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2085,10 +2832,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2131,10 +2880,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2172,10 +2923,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestResultsQuery,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2229,10 +2982,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestCaseResult,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2273,10 +3028,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestCaseResult,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2325,10 +3082,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestCaseResult,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2386,10 +3145,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestCaseResult,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2430,10 +3191,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestCaseResult,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2490,11 +3253,16 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 let ret = this.formatResponse(res.result,
                                               null,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2566,11 +3334,16 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 let ret = this.formatResponse(res.result,
                                               null,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2630,11 +3403,16 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 let ret = this.formatResponse(res.result,
                                               null,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2697,10 +3475,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestResultsDetails,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2755,10 +3535,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestResultSummary,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2818,10 +3600,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestResultSummary,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2882,10 +3666,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestResultSummary,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2923,10 +3709,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestResultSummary,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -2971,10 +3759,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestSummaryForWorkItem,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3012,10 +3802,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.AggregatedDataForResultTrend,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3053,10 +3845,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.AggregatedDataForResultTrend,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3094,10 +3888,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestRun,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3136,10 +3932,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3188,10 +3986,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestRun,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3255,10 +4055,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestRun,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3283,6 +4085,7 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
      * @param {number[]} releaseEnvDefIds - Release Environment Definition Ids of the Runs to be queried, comma separated list of valid ids.
      * @param {string} runTitle - Run Title of the Runs to be queried.
      * @param {number} top - Number of runs to be queried. Limit is 100
+     * @param {Contracts.TestRunSortOrderType} sortOrder - Sort order by LastUpdated for the test runs.
      * @param {string} continuationToken - continuationToken received from previous batch or null for first batch. It is not supposed to be created (or altered, if received from last batch) by user.
      */
     public async queryTestRuns(
@@ -3302,6 +4105,7 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
         releaseEnvDefIds?: number[],
         runTitle?: string,
         top?: number,
+        sortOrder?: Contracts.TestRunSortOrderType,
         continuationToken?: string
         ): Promise<VSSInterfaces.PagedList<Contracts.TestRun>> {
         if (minLastUpdatedDate == null) {
@@ -3332,6 +4136,7 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 releaseEnvDefIds: releaseEnvDefIds && releaseEnvDefIds.join(","),
                 runTitle: runTitle,
                 '$top': top,
+                '$sortOrder': sortOrder,
                 continuationToken: continuationToken,
             };
             
@@ -3353,11 +4158,16 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 let ret = this.formatResponse(res.result,
                                               Contracts.TypeInfo.TestRun,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3398,10 +4208,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestRun,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3442,10 +4254,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestRunStatistic,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3490,10 +4304,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestResultsSettings,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3533,10 +4349,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestResultsSettings,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3600,10 +4418,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestCaseResult,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3644,10 +4464,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestRunStatistic,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3698,10 +4520,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3749,10 +4573,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3806,10 +4632,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3852,10 +4680,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3903,10 +4733,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -3960,10 +4792,298 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * @param {Contracts.TestAgentCallbackRequest} request
+     * @param {string} project - Project ID or project name
+     */
+    public async callbackTestAgent(
+        request: Contracts.TestAgentCallbackRequest,
+        project: string
+        ): Promise<boolean> {
+
+        return new Promise<boolean>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "b2a36c02-9e33-424c-8717-649f90cbdeaa",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<boolean>;
+                res = await this.rest.create<boolean>(url, request, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Browser-clickable entry point for the "Enhance diff coverage" link rendered in PR coverage comments. Dispatches a coverage_test_generation task to ADOAgenticService for the given pull request and redirects the user back to the pull request page.
+     * 
+     * @param {string} project - Project ID or project name
+     * @param {string} repository
+     * @param {number} pullRequestId
+     */
+    public async enhanceCoverage(
+        project: string,
+        repository: string,
+        pullRequestId: number
+        ): Promise<void> {
+        if (repository == null) {
+            throw new TypeError('repository can not be null or undefined');
+        }
+        if (pullRequestId == null) {
+            throw new TypeError('pullRequestId can not be null or undefined');
+        }
+
+        return new Promise<void>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project
+            };
+
+            let queryValues: any = {
+                repository: repository,
+                pullRequestId: pullRequestId,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "c7f4a1e9-2b83-4d6c-9e15-3a8f0b2c7d41",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<void>;
+                res = await this.rest.get<void>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Returns the current user's GitHub OAuth token with permission to access Copilot APIs, gated behind a feature flag.
+     * 
+     */
+    public async getTestAgentToken(
+        ): Promise<string> {
+
+        return new Promise<string>(async (resolve, reject) => {
+            let routeValues: any = {
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "d6e1a4b7-3c92-4f08-a5d1-7b8e9f0c2d34",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<string>;
+                res = await this.rest.get<string>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * @param {Contracts.TestAgentTriggerRequest} request
+     * @param {string} project - Project ID or project name
+     */
+    public async triggerTestAgent(
+        request: Contracts.TestAgentTriggerRequest,
+        project: string
+        ): Promise<boolean> {
+
+        return new Promise<boolean>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "0fe0f8ca-ffdf-4d2f-9373-9aa5737f2d9e",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<boolean>;
+                res = await this.rest.create<boolean>(url, request, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * OAuth callback endpoint. GitHub redirects here after user authorizes. Exchanges the authorization code for tokens and stores them in TCM StrongBox. Requires the callback URL to be registered in the GitHub OAuth App settings.
+     * 
+     * @param {string} project - Project ID or project name
+     * @param {string} code - The authorization code returned by GitHub after user consent
+     */
+    public async completeGitHubAuth(
+        project: string,
+        code: string
+        ): Promise<string> {
+        if (code == null) {
+            throw new TypeError('code can not be null or undefined');
+        }
+
+        return new Promise<string>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project
+            };
+
+            let queryValues: any = {
+                code: code,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "b4e2d9f3-8a65-4c1a-9b7d-3e2f4d5c6b70",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<string>;
+                res = await this.rest.get<string>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Generates manual test plan from a work item using AI. If the user has no valid Copilot token, returns needsAuth=true with an authUrl instead of queuing the job.
+     * 
+     * @param {Contracts.GenerateTestPlanFromWorkItemModel} generateTestPlanFromWorkItemModel
+     * @param {string} project - Project ID or project name
+     * @param {number} workItemId
+     */
+    public async generateTestPlanFromWorkItem(
+        generateTestPlanFromWorkItemModel: Contracts.GenerateTestPlanFromWorkItemModel,
+        project: string,
+        workItemId: number
+        ): Promise<boolean> {
+
+        return new Promise<boolean>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                workItemId: workItemId
+            };
+
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.1",
+                    "testresults",
+                    "57e8f3b6-4d21-48e9-9c47-f0ae728d1f9b",
+                    routeValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<boolean>;
+                res = await this.rest.create<boolean>(url, generateTestPlanFromWorkItemModel, options);
+
+                let ret = this.formatResponse(res.result,
+                                              null,
+                                              false);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4006,10 +5126,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4052,10 +5174,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4106,10 +5230,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4156,6 +5282,7 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4196,10 +5323,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestLogStoreAttachment,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4246,6 +5375,7 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 resolve((await this.http.get(url, { "Accept": accept })).message);
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4285,10 +5415,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4329,10 +5461,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4370,10 +5504,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4413,10 +5549,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestHistoryQuery,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4488,11 +5626,16 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 let ret = this.formatResponse(res.result,
                                               Contracts.TypeInfo.TestLog,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4564,11 +5707,16 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 let ret = this.formatResponse(res.result,
                                               Contracts.TypeInfo.TestLog,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4646,11 +5794,16 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 let ret = this.formatResponse(res.result,
                                               Contracts.TypeInfo.TestLog,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4719,11 +5872,16 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 let ret = this.formatResponse(res.result,
                                               Contracts.TypeInfo.TestLog,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4783,10 +5941,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestLogStoreEndpointDetails,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4840,10 +6000,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestLogStoreEndpointDetails,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4903,10 +6065,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestLogStoreEndpointDetails,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -4972,10 +6136,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestLogStoreEndpointDetails,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5041,10 +6207,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestLogStoreEndpointDetails,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5101,10 +6269,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestLogStoreEndpointDetails,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5161,10 +6331,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestLogStoreEndpointDetails,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5204,10 +6376,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5255,10 +6429,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestResultsSession,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5299,10 +6475,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5345,10 +6523,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5391,10 +6571,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5434,10 +6616,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5480,10 +6664,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5524,10 +6710,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5570,10 +6758,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5614,10 +6804,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5660,10 +6852,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestCaseResult,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5721,10 +6915,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestCaseResult,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5767,10 +6963,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5813,10 +7011,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5857,10 +7057,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5932,11 +7134,16 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                 let ret = this.formatResponse(res.result,
                                               Contracts.TypeInfo.TestCaseResult,
                                               true);
+                if (res.headers && res.headers['x-ms-continuationtoken']) {
+                    ret.continuationToken = res.headers['x-ms-continuationtoken'];
+                }
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -5977,10 +7184,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6023,10 +7232,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6064,10 +7275,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6113,10 +7326,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6162,10 +7377,68 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
+                reject(err);
+            }
+        });
+    }
+
+    /**
+     * Calculate Test Weighted Score for given comman separated list of Test Runs Ids.
+     * 
+     * @param {string} project - Project ID or project name
+     * @param {string} runIds - Comman Separated Test Run Ids. Maximum 100 supported.
+     * @param {boolean} includeAllOutcomes - Include all test results outcome for TWS Calculation. By default, false is considered
+     * @param {boolean} onlyFlakyResults - Option to return only flaky test results identified as flaky. By default, true is passed
+     */
+    public async getTestWeightedScoreByTestRun(
+        project: string,
+        runIds: string,
+        includeAllOutcomes?: boolean,
+        onlyFlakyResults?: boolean
+        ): Promise<Contracts.TestCaseResult[]> {
+
+        return new Promise<Contracts.TestCaseResult[]>(async (resolve, reject) => {
+            let routeValues: any = {
+                project: project,
+                runIds: runIds
+            };
+
+            let queryValues: any = {
+                includeAllOutcomes: includeAllOutcomes,
+                onlyFlakyResults: onlyFlakyResults,
+            };
+            
+            try {
+                let verData: vsom.ClientVersioningData = await this.vsoClient.getVersioningData(
+                    "7.2-preview.7",
+                    "testresults",
+                    "70c29939-550b-4842-9151-4a46350e7de6",
+                    routeValues,
+                    queryValues);
+
+                let url: string = verData.requestUrl!;
+                let options: restm.IRequestOptions = this.createRequestOptions('application/json', 
+                                                                                verData.apiVersion);
+
+                let res: restm.IRestResponse<Contracts.TestCaseResult[]>;
+                res = await this.rest.get<Contracts.TestCaseResult[]>(url, options);
+
+                let ret = this.formatResponse(res.result,
+                                              Contracts.TypeInfo.TestCaseResult,
+                                              true);
+
+                this.extractRateLimitHeaders(res.headers, ret);
+                resolve(ret);
+                
+            }
+            catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6203,10 +7476,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.WorkItemToTestLinks,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6258,10 +7533,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6307,10 +7584,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               Contracts.TypeInfo.TestToWorkItemLinks,
                                               false);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6352,10 +7631,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
@@ -6418,10 +7699,12 @@ export class TestResultsApi extends basem.ClientApiBase implements ITestResultsA
                                               null,
                                               true);
 
+                this.extractRateLimitHeaders(res.headers, ret);
                 resolve(ret);
                 
             }
             catch (err) {
+                this.extractRateLimitHeaders(err?.responseHeaders, err);
                 reject(err);
             }
         });
